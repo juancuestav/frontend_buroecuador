@@ -35,12 +35,31 @@
             <div class="col-12 q-mb-sm">
               <h2>
                 {{
-                  mostrarRegistrarPagar
+                  sinRegistro
+                    ? 'Continúa sin registrarte'
+                    : mostrarRegistrarPagar
                     ? 'Registrate antes de continuar con tu compra'
                     : 'Registrate'
                 }}
               </h2>
-              <span>Estás a un paso de crear una cuenta</span>
+              <span>{{
+                sinRegistro
+                  ? 'Solo necesitamos tus datos básicos'
+                  : 'Estás a un paso de crear una cuenta'
+              }}</span>
+            </div>
+
+            <div v-if="mostrarRegistrarPagar" class="col-12 q-mb-sm">
+              <q-banner dense rounded class="bg-green-1 text-green-10">
+                <template v-slot:avatar>
+                  <q-icon name="verified" color="positive" size="24px" />
+                </template>
+                <div class="text-weight-medium">
+                  Si te registras tienes más beneficios:
+                </div>
+                <div>• Accedes a tus reportes desde nuestra aplicación.</div>
+                <div>• En tus próximas compras pasas directo al pago.</div>
+              </q-banner>
             </div>
 
             <!-- Código reclutador -->
@@ -56,7 +75,7 @@
             </div> -->
 
             <!-- Nombre -->
-            <div class="col-12 col-md-6">
+            <div v-if="!sinRegistro" class="col-12 col-md-6">
               <q-input
                 v-model="usuario.name"
                 label="Nombres"
@@ -74,7 +93,7 @@
             </div>
 
             <!-- Apellidos -->
-            <div class="col-12 col-md-6">
+            <div v-if="!sinRegistro" class="col-12 col-md-6">
               <q-input
                 v-model="usuario.apellidos"
                 label="Apellidos"
@@ -168,7 +187,7 @@
             </div>
 
             <!-- Tipo de cliente -->
-            <div class="col-12 col-md-6">
+            <div v-if="!sinRegistro" class="col-12 col-md-6">
               <q-select
                 v-model="usuario.tipo_cliente"
                 label="Tipo de cliente"
@@ -192,7 +211,7 @@
             </div>
 
             <!--Provincia -->
-            <div class="col-12 col-md-6 q-mb-md">
+            <div v-if="!sinRegistro" class="col-12 col-md-6 q-mb-md">
               <q-select
                 v-model="usuario.provincia"
                 :options="provincias"
@@ -226,7 +245,7 @@
             </div>
 
             <!--Canton -->
-            <div class="col-12 col-md-6 q-mb-md">
+            <div v-if="!sinRegistro" class="col-12 col-md-6 q-mb-md">
               <q-select
                 v-model="usuario.canton"
                 :options="cantones"
@@ -254,7 +273,10 @@
             </div>
 
             <!-- Tipo de identificacion -->
-            <div class="col-12 col-md-6">
+            <div
+              v-if="!sinRegistro || !identificacionPrecargada"
+              class="col-12 col-md-6"
+            >
               <q-select
                 v-model="usuario.tipo_identificacion"
                 label="Tipo de identificación"
@@ -305,7 +327,7 @@
             </div>
 
             <!-- Contraseña -->
-            <div class="col-12 col-md-6">
+            <div v-if="!sinRegistro" class="col-12 col-md-6">
               <q-input
                 v-model="usuario.password"
                 label="Contraseña"
@@ -331,7 +353,7 @@
             </div>
 
             <!-- Confirmacion de contraseña -->
-            <div class="col-12 col-md-6">
+            <div v-if="!sinRegistro" class="col-12 col-md-6">
               <q-input
                 v-model="usuario.password_confirmation"
                 label="Confirme la contraseña"
@@ -361,17 +383,45 @@
 
             <!-- Botones -->
             <div class="col-12 q-mb-xl">
-              <q-btn
-                v-if="mostrarRegistrarPagar"
-                color="primary"
-                label="Registrarme y continuar con el pago"
-                class="full-width q-mb-sm"
-                no-caps
-                unelevated
-                icon="bi-credit-card"
-                @click="registrarPagar()"
-              >
-              </q-btn>
+              <template v-if="sinRegistro">
+                <q-btn
+                  color="primary"
+                  label="Continuar con el pago"
+                  class="full-width q-mb-sm"
+                  no-caps
+                  unelevated
+                  icon="bi-credit-card"
+                  :loading="enviando"
+                  @click="continuarSinRegistro()"
+                />
+                <q-btn
+                  label="Prefiero registrarme"
+                  class="full-width"
+                  no-caps
+                  flat
+                  :disable="enviando"
+                  @click="cambiarSinRegistro(false)"
+                />
+              </template>
+
+              <template v-else-if="mostrarRegistrarPagar">
+                <q-btn
+                  color="primary"
+                  label="Registrarme y continuar con el pago"
+                  class="full-width q-mb-sm"
+                  no-caps
+                  unelevated
+                  icon="bi-credit-card"
+                  @click="registrarPagar()"
+                />
+                <q-btn
+                  label="Continuar sin registrarme"
+                  class="full-width"
+                  no-caps
+                  flat
+                  @click="cambiarSinRegistro(true)"
+                />
+              </template>
 
               <q-btn
                 v-else
@@ -396,15 +446,6 @@
                 flat
               >
               </q-btn>
-              <small
-                >*Este paso es necesario para que su cuenta se active
-                automáticamente y pueda acceder a sus reportes.</small
-              >
-              <br />
-              <small
-                >*En sus próximas compras no será necesario realizar este paso,
-                pasará a realizar el pago directamente.</small
-              >
             </div>
           </form>
         </div>

@@ -25,6 +25,7 @@ import { CantonController } from 'shared/ubicacion/canton/infraestructure/Canton
 import { tiposClientes } from 'config/utils'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
 import { endpoints } from 'config/api'
+import { ApiError } from 'shared/error/domain/ApiError'
 
 export default defineComponent({
   components: {
@@ -66,6 +67,23 @@ export default defineComponent({
     const route = useRoute()
     const servicioId = route.query.servicio_id
     let servicio
+
+    // El sitio público envía la identificación después de "#". Se asigna
+    // antes del watch de tipo_identificacion, que la limpiaría al cambiar.
+    const datosCompra = new URLSearchParams(route.hash.slice(1))
+    const identificacionPrecargada =
+      !!servicioId &&
+      !!datosCompra.get('identificacion') &&
+      !!Number(datosCompra.get('tipo_identificacion'))
+    if (identificacionPrecargada) {
+      usuario.tipo_identificacion = Number(
+        datosCompra.get('tipo_identificacion')
+      )
+      usuario.identificacion = datosCompra.get('identificacion')
+    }
+
+    // Compra sin crear una cuenta: el formulario solo pide los datos básicos
+    const sinRegistro = ref(false)
 
     const dirigirLoginBuroCreditoEcuador = process.env.APP_ID === '1'
     const dirigirLoginTrabajosEcuador = process.env.APP_ID === '2'
@@ -131,7 +149,10 @@ export default defineComponent({
         return notificaciones.notificarAdvertencia('Verifique el formulario')
       }
       registerController
-        .registrarUsuario(usuario)
+        // Con servicio_id el backend también crea el pedido
+        .registrarUsuario(
+          Object.assign({}, usuario, { servicio_id: servicioId })
+        )
         .then(() => {
           notificaciones.notificarCorrecto(
             'Su cuenta ha sido registrada exitosamente!'
@@ -141,6 +162,48 @@ export default defineComponent({
         .catch((error: any) => {
           gestionarNotificacionError(error, notificaciones)
         })
+    }
+
+    const cambiarSinRegistro = (valor: boolean) => {
+      sinRegistro.value = valor
+      v$.value.$reset()
+    }
+
+    const continuarSinRegistro = async () => {
+      if (enviando.value) return
+
+      const validos = await Promise.all([
+        v$.value.tipo_identificacion.$validate(),
+        v$.value.identificacion.$validate(),
+        v$.value.celular.$validate(),
+        v$.value.email.$validate(),
+      ])
+      if (validos.includes(false)) {
+        return notificaciones.notificarAdvertencia('Verifique el formulario')
+      }
+
+      enviando.value = true
+      try {
+        const axios = AxiosHttpRepository.getInstance()
+        const response: any = await axios.post(
+          axios.getEndpoint(endpoints.compra_sin_registro),
+          {
+            servicio_id: servicioId,
+            tipo_identificacion: usuario.tipo_identificacion,
+            identificacion: usuario.identificacion,
+            correo: usuario.email,
+            celular: usuario.celular,
+          }
+        )
+        window.location.href = response.data.redirect_url
+      } catch (error: any) {
+        gestionarNotificacionError(
+          error.response ? new ApiError(error) : error,
+          notificaciones
+        )
+      } finally {
+        enviando.value = false
+      }
     }
 
     const obtenerServicio = async () => {
@@ -233,6 +296,10 @@ export default defineComponent({
       tiposClientes,
       mostrarRegistrarPagar: !!servicioId,
       registrarPagar,
+      sinRegistro,
+      identificacionPrecargada,
+      cambiarSinRegistro,
+      continuarSinRegistro,
     }
   },
 })

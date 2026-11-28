@@ -22,6 +22,7 @@ export const endpoints = {
   roles: new Endpoint('roles'),
   servicios: new Endpoint('servicios'),
   public_servicios: new Endpoint('public/servicios'),
+  compra_sin_registro: new Endpoint('public/compra-sin-registro'),
   tipos_identificaciones: new Endpoint('public/tipos-identificaciones'),
   categorias: new Endpoint('categorias'),
   configuraciones_generales: new Endpoint('public/configuraciones-generales'),
