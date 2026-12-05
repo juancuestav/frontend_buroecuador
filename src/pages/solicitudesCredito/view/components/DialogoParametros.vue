@@ -29,7 +29,7 @@
 import { ref } from 'vue'
 import { QForm } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
-import { obtenerMensajeError } from 'pages/revisionCreditos/domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { ParametrosSolicitud } from '../../domain/SolicitudCredito'
 import { solicitudesApi } from '../../infraestructure/solicitudesApi'
 import CampoNumero from './CampoNumero.vue'

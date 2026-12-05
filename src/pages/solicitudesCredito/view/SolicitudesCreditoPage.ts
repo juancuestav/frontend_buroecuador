@@ -11,11 +11,12 @@ import DetalleSolicitud from './components/DetalleSolicitud.vue'
 import DashboardSolicitudes from './components/DashboardSolicitudes.vue'
 import DialogoParametros from './components/DialogoParametros.vue'
 import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo.vue'
+import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
 
 // Logica y controladores
 import { ContenedorSimpleMixin } from 'shared/contenedor/modules/simple/application/ContenedorSimpleMixin'
-import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
-import { useNotificaciones } from 'shared/notificaciones'
+import { useRangoFechas } from 'shared/filtros/useRangoFechas'
+import { useAsesores } from 'shared/asesores/useAsesores'
 import { EVENTO_SOLICITUD_CREDITO_ACTUALIZADA } from 'src/pusherEvents/SolicitudCreditoPusherEvent'
 import { configuracionColumnasSolicitudesCredito } from '../domain/configuracionColumnasSolicitudesCredito'
 import { SolicitudCreditoController } from '../infraestructure/SolicitudCreditoController'
@@ -32,6 +33,7 @@ export default defineComponent({
     DashboardSolicitudes,
     DialogoParametros,
     PestanasConteo,
+    FiltroRangoFechas,
   },
   setup() {
     const mixin = new ContenedorSimpleMixin(
@@ -42,8 +44,7 @@ export default defineComponent({
     const { listar, consultar } = mixin.useComportamiento()
     const { onConsultado, onListado } = mixin.useHooks()
 
-    const axios = AxiosHttpRepository.getInstance()
-    const { notificarAdvertencia } = useNotificaciones()
+    const { rangoValido } = useRangoFechas()
     const autenticacion = useAuthenticationStore()
     const puedeVerTodas = autenticacion.can('ver.solicitudes_credito_todas')
     const route = useRoute()
@@ -134,16 +135,8 @@ export default defineComponent({
     /*************
      * Historial
      *************/
-    const asesores = ref<{ id: number; nombre: string }[]>([])
-    onMounted(async () => {
-      if (!puedeVerTodas) return
-      try {
-        const response: any = await axios.get(axios.getEndpoint(endpoints.revision_creditos_asesores))
-        asesores.value = response.data.asesores
-      } catch {
-        // Sin la lista no se muestra el filtro por asesor
-      }
-    })
+    // Sin la lista no se muestra el filtro por asesor
+    const { asesores } = useAsesores(endpoints.revision_creditos_asesores, puedeVerTodas)
 
     /** Pestañas sobre la tabla: grupos de estados (backend SolicitudCredito::GRUPOS) */
     const grupo = ref('todos')
@@ -176,10 +169,7 @@ export default defineComponent({
     }))
 
     function filtrar(recargar: () => Promise<void>) {
-      if (filtroDesde.value && filtroHasta.value && filtroDesde.value > filtroHasta.value) {
-        notificarAdvertencia('La fecha desde no puede ser mayor a la fecha hasta.')
-        return
-      }
+      if (!rangoValido(filtroDesde.value, filtroHasta.value)) return
       filtros.fields = {
         ...filtros.fields,
         grupo: grupo.value === 'todos' ? undefined : grupo.value,
@@ -190,10 +180,6 @@ export default defineComponent({
         fecha_hasta: filtroHasta.value ?? undefined,
       }
       recargar()
-    }
-
-    function filtrarFecha(recargar: () => Promise<void>, valor: any) {
-      if (!valor || String(valor).length === 10) filtrar(recargar)
     }
 
     /** Clic en un estado del resumen: filtra el historial por ese estado y periodo */
@@ -236,7 +222,6 @@ export default defineComponent({
       filtroHasta,
       opcionesEstado,
       filtrar,
-      filtrarFecha,
     }
   },
 })

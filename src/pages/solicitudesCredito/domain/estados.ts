@@ -1,3 +1,4 @@
+import { COLOR_NEUTRO, estiloChip } from 'shared/estiloChip'
 import { EstadoSolicitud } from './SolicitudCredito'
 
 /** Texto y color de cada estado (mismos colores en tabla, chips y dashboard) */
@@ -29,10 +30,5 @@ export const ESTADOS_ADMINISTRADOR: EstadoSolicitud[] = [
 export const ESTADOS_CON_COMENTARIO: EstadoSolicitud[] = ['BORRADOR', 'NEGADO', 'NO_PROCEDE']
 
 export function estiloEstado(estado: string | null | undefined) {
-  const color = ESTADOS[estado as EstadoSolicitud]?.color ?? '#78909c'
-  return {
-    color,
-    backgroundColor: color + '1f',
-    border: `1px solid ${color}55`,
-  }
+  return estiloChip(ESTADOS[estado as EstadoSolicitud]?.color ?? COLOR_NEUTRO)
 }

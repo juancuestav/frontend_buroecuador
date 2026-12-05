@@ -169,13 +169,8 @@ import VueApexCharts from 'vue3-apexcharts'
 import { ApexOptions } from 'apexcharts'
 import { ColumnConfig } from 'components/tables/domain/ColumnConfig'
 import EssentialTable from 'components/tables/view/EssentialTable.vue'
-import {
-  CampoLectura,
-  ClienteRevision,
-  DatosEquifax,
-  OperacionActiva,
-  RevisionCredito,
-} from '../../domain/RevisionCredito'
+import { ClienteRevision, DatosEquifax, OperacionActiva, RevisionCredito } from '../../domain/RevisionCredito'
+import { CampoLectura } from 'components/lectura/CampoLectura'
 import {
   calificacionScore,
   colorScore,
@@ -186,7 +181,7 @@ import {
   textoAnios,
 } from '../../domain/formato'
 import SeccionRevision from './SeccionRevision.vue'
-import CamposLectura from './CamposLectura.vue'
+import CamposLectura from 'components/lectura/CamposLectura.vue'
 import TablaOperaciones from './TablaOperaciones.vue'
 import { useGraficoVisible } from '../composables/useGraficoVisible'
 

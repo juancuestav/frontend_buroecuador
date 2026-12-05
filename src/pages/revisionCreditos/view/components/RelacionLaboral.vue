@@ -78,7 +78,8 @@
 import { computed } from 'vue'
 import { ColumnConfig } from 'components/tables/domain/ColumnConfig'
 import EssentialTable from 'components/tables/view/EssentialTable.vue'
-import { CampoLectura, RevisionCredito } from '../../domain/RevisionCredito'
+import { RevisionCredito } from '../../domain/RevisionCredito'
+import { CampoLectura } from 'components/lectura/CampoLectura'
 import {
   formatearFecha,
   formatearMesAnio,
@@ -86,7 +87,7 @@ import {
   textoAnios,
 } from '../../domain/formato'
 import SeccionRevision from './SeccionRevision.vue'
-import CamposLectura from './CamposLectura.vue'
+import CamposLectura from 'components/lectura/CamposLectura.vue'
 
 const props = defineProps<{ relacion: RevisionCredito['relacion_laboral'] }>()
 

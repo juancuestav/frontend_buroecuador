@@ -14,7 +14,7 @@ import { useConfiguracionGeneralStore } from 'stores/configuracion_general'
 import { isAxiosError, notificarMensajesError } from 'shared/utils'
 import { useAuthenticationStore } from 'stores/authentication'
 import { useNotificaciones } from 'shared/notificaciones'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { loginRedirect } from 'shared/authentication/shared/utils'
 
 export default defineComponent({
@@ -41,6 +41,7 @@ export default defineComponent({
     const dirigirLoginTrabajosEcuador = process.env.APP_ID === '2'
 
     const Router = useRouter()
+    const route = useRoute()
 
     const login = async () => {
       try {
@@ -80,7 +81,14 @@ export default defineComponent({
         Router.replace('/')
       } */
       console.log('redireccionar desde login')
-      loginRedirect(roles, Router)
+      // Si se llegó al login desde una página protegida, se vuelve a ella. Solo
+      // rutas internas ("/x", no "//dominio"); el guard revisa el permiso.
+      const destino = route.query.redirect
+      if (typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//')) {
+        Router.replace(destino)
+      } else {
+        loginRedirect(roles, Router)
+      }
       notificaciones.notificarCorrecto('Bienvenido a Buró de Crédito Ecuador!')
     }
 

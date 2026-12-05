@@ -223,6 +223,13 @@ const routes: RouteRecordRaw[] = [
           import('pages/solicitudesCredito/view/SolicitudesCreditoPage.vue'),
         meta: { requiresAuth: true },
       },
+      {
+        path: '/creditos-en-linea',
+        name: 'creditos_en_linea',
+        component: () =>
+          import('pages/creditosEnLinea/view/CreditosEnLineaPage.vue'),
+        meta: { requiresAuth: true },
+      },
       // Enlaces guardados con la ruta anterior
       {
         path: '/reportes-con-ia',

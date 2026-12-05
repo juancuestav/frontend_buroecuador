@@ -221,7 +221,7 @@ import {
   PeriodoResumen,
   ResumenRevisiones,
 } from '../../domain/ResumenRevisiones'
-import { obtenerMensajeError } from '../../domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import TarjetaPeriodo from './dashboard/TarjetaPeriodo.vue'
 import EstadosRevision from './dashboard/EstadosRevision.vue'
 import ConsumoEquifax from './dashboard/ConsumoEquifax.vue'

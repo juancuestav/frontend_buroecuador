@@ -233,14 +233,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { endpoints } from 'config/api'
+import { useAsesores } from 'shared/asesores/useAsesores'
 import { QForm, useQuasar } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
 import ResultadoValidacion from 'pages/revisionCreditos/view/components/ResultadoValidacion.vue'
 import DatosCliente from 'pages/revisionCreditos/view/components/DatosCliente.vue'
-import {
-  formatearFechaBarra,
-  obtenerMensajeError,
-} from 'pages/revisionCreditos/domain/formato'
+import { formatearFechaBarra } from 'pages/revisionCreditos/domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { useAuthenticationStore } from 'stores/authentication'
 import {
   DatosCliente as DatosPasoCliente,
@@ -309,7 +309,8 @@ const autenticacion = useAuthenticationStore()
 const puedeAsignar = autenticacion.can('asignar.asesor_solicitudes_credito')
 const OTRO = -1
 const usuarioActual = { id: autenticacion.user?.id as number, nombre: autenticacion.nombreUsuario as string }
-const asesores = ref<{ id: number; nombre: string }[]>([])
+// Sin la lista, "Pertenece a" ofrece al usuario actual y "Otro"
+const { asesores } = useAsesores(endpoints.solicitudes_credito_asesores, puedeAsignar)
 const opcionesAsesor = computed(() => [
   ...(asesores.value.length ? asesores.value : [usuarioActual]),
   { id: OTRO, nombre: 'Otro' },
@@ -326,12 +327,6 @@ onMounted(async () => {
     } catch {
       // se usa el plazo máximo por defecto
     }
-  }
-  if (!puedeAsignar) return
-  try {
-    asesores.value = (await solicitudesApi.asesores()).asesores
-  } catch {
-    // sin la lista, "Pertenece a" ofrece al usuario actual y "Otro"
   }
 })
 

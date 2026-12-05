@@ -212,6 +212,18 @@
   box-shadow: 0 20px 60px -15px rgba(20, 40, 100, 0.28);
 }
 
+// Modal maximizado con fondo sólido: el vidrio dejaría ver la pantalla de
+// atrás. Uso: <q-card class="dialogo-solido">.
+.q-card.dialogo-solido {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.body--dark .q-card.dialogo-solido {
+  background: var(--q-dark);
+}
+
 // Variante con menos transparencia, útil para contenido con mucho texto.
 .glass-panel--solid {
   background: rgba(255, 255, 255, 0.85);

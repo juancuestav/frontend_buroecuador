@@ -45,6 +45,12 @@ export const menuBuroCreditoEcuador: Ref<MenuOption[]> = computed(() => [
     can: store.can('acceder.solicitudes_credito'),
   },
   {
+    title: 'Créditos en línea',
+    icon: 'bi-globe2',
+    link: 'creditos-en-linea',
+    can: store.can('acceder.creditos_en_linea'),
+  },
+  {
     title: 'Compras de Reportes',
     icon: 'bi-bar-chart-line-fill',
     link: 'compras-reportes',

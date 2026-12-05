@@ -58,12 +58,6 @@ export function textoAnios(anios: number | null | undefined): string {
   return `${anios} ${anios === 1 ? 'año' : 'años'}`
 }
 
-export function obtenerMensajeError(error: any, porDefecto: string): string {
-  const errores = error?.response?.data?.errors
-  if (errores) return (Object.values(errores)[0] as string[])[0]
-  return error?.response?.data?.message || porDefecto
-}
-
 // Bandas de color del score (mismas que PlanetScoreAnimation)
 export function colorScore(score: number | null | undefined): string {
   if (score === null || score === undefined) return '#90a4ae'

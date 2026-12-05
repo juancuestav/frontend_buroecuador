@@ -672,6 +672,7 @@ import { useQuasar } from 'quasar'
 import { useRoute } from 'vue-router'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
 import { useNotificaciones } from 'shared/notificaciones'
+import { useRangoFechas } from 'shared/filtros/useRangoFechas'
 import { useAuthenticationStore } from 'stores/authentication'
 import { useConfiguracionGeneralStore } from 'stores/configuracion_general'
 import { endpoints } from 'config/api'
@@ -711,6 +712,7 @@ const $q = useQuasar()
 const route = useRoute()
 const { notificarCorrecto, notificarError, notificarAdvertencia } =
   useNotificaciones()
+const { rangoValido } = useRangoFechas()
 const axios = AxiosHttpRepository.getInstance()
 const authenticationStore = useAuthenticationStore()
 const configuracionGeneralStore = useConfiguracionGeneralStore()
@@ -1291,14 +1293,7 @@ async function buscarReportes() {
     return
   }
 
-  if (
-    parametros.fecha_desde &&
-    parametros.fecha_hasta &&
-    parametros.fecha_desde > parametros.fecha_hasta
-  ) {
-    notificarAdvertencia('La fecha desde no puede ser mayor a la fecha hasta.')
-    return
-  }
+  if (!rangoValido(parametros.fecha_desde, parametros.fecha_hasta)) return
 
   cargandoBusqueda.value = true
   reportesGenerados.value = []
@@ -1434,15 +1429,13 @@ async function enviarWebhookN8n(fila: ReporteGenerado) {
       html: true,
       title: 'Teléfono requerido',
       message:
-        'Por favor ingresa el número para enviar el mensaje de WhatsApp con el reporte solicitado.',
+        'Ingresa el número para enviar el reporte por WhatsApp. Si es extranjero, inclúyelo con el código de país (ej.: +1 346 542 0460).',
       prompt: {
-        model: '',
-        type: 'text',
-        mask: '###########',
-        inputmode: 'numeric',
+        model: fila.telefono_cliente || '',
+        type: 'tel',
         label: 'Teléfono cliente',
-        placeholder: 'Ej: 0999999999',
-        isValid: (val: string) => !!val && val.trim().length > 0,
+        placeholder: 'Ej: 0999999999 o +1 346 542 0460',
+        isValid: (val: string) => (val || '').replace(/\D/g, '').length >= 8,
       },
       cancel: true,
       persistent: true,
@@ -1453,7 +1446,7 @@ async function enviarWebhookN8n(fila: ReporteGenerado) {
 
   telefonoCliente = telefonoCliente ? telefonoCliente.trim() : null
 
-  if (!telefonoCliente || telefonoCliente.length < 10) {
+  if (!telefonoCliente || telefonoCliente.replace(/\D/g, '').length < 8) {
     notificarAdvertencia('Envío cancelado. Debes ingresar un teléfono válido.')
     return
   }
@@ -1472,7 +1465,11 @@ async function enviarWebhookN8n(fila: ReporteGenerado) {
     notificarCorrecto(`Reporte de ${fila.nombre} enviado con éxito desde n8n.`)
   } catch (error: any) {
     console.error(error)
-    notificarError('Hubo un problema al solicitar el envío desde n8n.')
+    // n8n explica el motivo (número sin WhatsApp, sin código de país…)
+    notificarError(
+      error?.response?.data?.mensaje ||
+        'Hubo un problema al solicitar el envío desde n8n.'
+    )
   } finally {
     $q.loading.hide()
   }

@@ -11,9 +11,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CampoLectura, ClienteRevision } from '../../domain/RevisionCredito'
+import { ClienteRevision } from '../../domain/RevisionCredito'
+import { CampoLectura } from 'components/lectura/CampoLectura'
 import { formatearFecha } from '../../domain/formato'
-import CamposLectura from './CamposLectura.vue'
+import CamposLectura from 'components/lectura/CamposLectura.vue'
 
 const props = defineProps<{ cliente: ClienteRevision }>()
 

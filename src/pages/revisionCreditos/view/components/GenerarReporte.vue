@@ -146,7 +146,8 @@ import {
   ReporteDisponible,
   TipoReporte,
 } from '../../domain/RevisionCredito'
-import { formatearFecha, obtenerMensajeError } from '../../domain/formato'
+import { formatearFecha } from '../../domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import SeccionRevision from './SeccionRevision.vue'
 
 const props = defineProps<{ revisionId: number }>()

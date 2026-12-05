@@ -1,52 +1,39 @@
 // Dependencias
-import {
-  computed,
-  defineAsyncComponent,
-  defineComponent,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineComponent, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { endpoints } from 'config/api'
 import { useAuthenticationStore } from 'stores/authentication'
 
 // Componentes
 import TabLayout from 'shared/contenedor/modules/simple/view/TabLayout.vue'
-import ResultadoValidacion from './components/ResultadoValidacion.vue'
-import DatosCliente from './components/DatosCliente.vue'
-import RelacionLaboral from './components/RelacionLaboral.vue'
+import DetalleRevision from './components/DetalleRevision.vue'
 import DialogoRevisionDetenida from './components/DialogoRevisionDetenida.vue'
-import GenerarReporte from './components/GenerarReporte.vue'
 import DashboardRevisiones from './components/DashboardRevisiones.vue'
 import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo.vue'
+import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
 
 // Logica y controladores
 import { ContenedorSimpleMixin } from 'shared/contenedor/modules/simple/application/ContenedorSimpleMixin'
 import { StatusEssentialLoading } from 'components/loading/application/StatusEssentialLoading'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
 import { useNotificaciones } from 'shared/notificaciones'
+import { useRangoFechas } from 'shared/filtros/useRangoFechas'
+import { useAsesores } from 'shared/asesores/useAsesores'
 import { configuracionColumnasRevisionesCredito } from '../domain/configuracionColumnasRevisionesCredito'
 import { RevisionCreditoController } from '../infraestructure/RevisionCreditoController'
 import { RevisionCreditoHistorial } from '../domain/RevisionCreditoHistorial'
 import { RevisionCredito } from '../domain/RevisionCredito'
-import { obtenerMensajeError } from '../domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { COLORES_RESULTADO, EstadoResultado } from '../domain/ResumenRevisiones'
 
 export default defineComponent({
   components: {
     TabLayout,
-    ResultadoValidacion,
-    DatosCliente,
-    RelacionLaboral,
+    DetalleRevision,
     DialogoRevisionDetenida,
-    GenerarReporte,
     DashboardRevisiones,
     PestanasConteo,
-    // ApexCharts (pesado) solo se descarga cuando la revisión llega a Equifax
-    DatosCrediticios: defineAsyncComponent(
-      () => import('./components/DatosCrediticios.vue')
-    ),
+    FiltroRangoFechas,
   },
   setup() {
     const mixin = new ContenedorSimpleMixin(
@@ -65,6 +52,7 @@ export default defineComponent({
       notificarError,
       notificarInformacion,
     } = useNotificaciones()
+    const { rangoValido } = useRangoFechas()
 
     // Permisos de la pantalla: ver todas las revisiones y elegir "Pertenece a"
     const autenticacion = useAuthenticationStore()
@@ -78,7 +66,10 @@ export default defineComponent({
     }
 
     // Asesores para "Pertenece a" y el filtro del historial (solo con permiso)
-    const asesores = ref<{ id: number; nombre: string }[]>([])
+    const { asesores } = useAsesores(
+      endpoints.revision_creditos_asesores,
+      puedeVerTodas || puedeAsignarAsesor
+    )
     const asesorId = ref<number>(usuarioActual.id)
     const opcionesPerteneceA = computed(() =>
       puedeAsignarAsesor && asesores.value.length
@@ -86,18 +77,6 @@ export default defineComponent({
         : [usuarioActual]
     )
 
-    async function cargarAsesores() {
-      if (!puedeVerTodas && !puedeAsignarAsesor) return
-      try {
-        const response: any = await axios.get(
-          axios.getEndpoint(endpoints.revision_creditos_asesores)
-        )
-        asesores.value = response.data.asesores
-      } catch (error) {
-        // Sin la lista, "Pertenece a" queda con el usuario actual
-      }
-    }
-    onMounted(cargarAsesores)
 
     const cedula = ref<string | null>('')
     const forzarEquifax = ref(false)
@@ -284,16 +263,7 @@ export default defineComponent({
     ]
 
     function filtrar(recargar: () => Promise<void>) {
-      if (
-        filtroDesde.value &&
-        filtroHasta.value &&
-        filtroDesde.value > filtroHasta.value
-      ) {
-        notificarAdvertencia(
-          'La fecha desde no puede ser mayor a la fecha hasta.'
-        )
-        return
-      }
+      if (!rangoValido(filtroDesde.value, filtroHasta.value)) return
       filtros.fields = {
         ...filtros.fields,
         grupo: grupo.value === 'todos' ? undefined : grupo.value,
@@ -304,11 +274,6 @@ export default defineComponent({
         fecha_hasta: filtroHasta.value ?? undefined,
       }
       recargar()
-    }
-
-    // Solo con la fecha completa o vacía: evita una consulta por cada dígito
-    function filtrarFecha(recargar: () => Promise<void>, valor: any) {
-      if (!valor || String(valor).length === 10) filtrar(recargar)
     }
 
     /**
@@ -334,12 +299,9 @@ export default defineComponent({
       tabs.value = 'listado'
     }
 
-    // Impresión / "Guardar como PDF" (estilos en imprimir.scss)
-    const imprimir = () => window.print()
 
     return {
       mixin,
-      imprimir,
       configuracionColumnasRevisionesCredito,
       cedula,
       forzarEquifax,
@@ -365,7 +327,6 @@ export default defineComponent({
       pestanas,
       cambiarGrupo,
       filtrar,
-      filtrarFecha,
       dashboard,
       verEnHistorial,
     }

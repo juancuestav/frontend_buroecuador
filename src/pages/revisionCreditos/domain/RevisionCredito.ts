@@ -192,13 +192,6 @@ export const NOMBRE_PASO: Record<PasoRevision, string> = {
   laboral: 'Relación laboral (IESS / RUC)',
 }
 
-// Campo de solo lectura (etiqueta + valor) de las secciones de la revisión
-export interface CampoLectura {
-  etiqueta: string
-  valor: string | number | null | undefined
-  clase?: string
-  resaltar?: boolean
-}
 
 // Reporte PDF generado con la respuesta de Equifax de la revisión
 export type TipoReporte = 'normal' | 'gold' | 'premium' | 'empresa'

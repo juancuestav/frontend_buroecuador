@@ -1,5 +1,6 @@
 import { endpoints } from 'config/api'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
+import { datos } from 'shared/http/infraestructure/datosRespuesta'
 import {
   DatosCliente,
   ParametrosSolicitud,
@@ -18,11 +19,6 @@ type Respuesta = { modelo: SolicitudCredito; mensaje: string | null }
 
 const base = () => axios.getEndpoint(endpoints.solicitudes_credito)
 const de = (id: number) => `${base()}/${id}`
-
-async function datos<T>(promesa: Promise<any>): Promise<T> {
-  const response = await promesa
-  return response.data as T
-}
 
 export const solicitudesApi = {
   revisar: (identificacion: string, forzarEquifax = false) =>
@@ -46,8 +42,6 @@ export const solicitudesApi = {
     datos<Respuesta>(axios.put(`${de(id)}/pasos/${paso}`, cuerpo)),
   enviar: (id: number) => datos<Respuesta>(axios.post(`${de(id)}/enviar`)),
   /** Asesores para "Pertenece a" */
-  asesores: () =>
-    datos<{ asesores: { id: number; nombre: string }[] }>(axios.get(`${base()}/asesores`)),
 
   subirDocumento: (id: number, documentoId: number, archivo: File) => {
     const formulario = new FormData()

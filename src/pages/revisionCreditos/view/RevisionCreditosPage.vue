@@ -83,62 +83,11 @@
           @update:model-value="filtrar(recargar)"
         />
       </div>
-      <div class="col-6 col-md">
-        <label class="q-mb-sm block">Desde</label>
-        <q-input
-          v-model="filtroDesde"
-          mask="####-##-##"
-          placeholder="AAAA-MM-DD"
-          clearable
-          dense
-          outlined
-          @update:model-value="filtrarFecha(recargar, $event)"
-        >
-          <template #append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="filtroDesde"
-                  mask="YYYY-MM-DD"
-                  @update:model-value="filtrar(recargar)"
-                />
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-      </div>
-      <div class="col-6 col-md">
-        <label class="q-mb-sm block">Hasta</label>
-        <q-input
-          v-model="filtroHasta"
-          mask="####-##-##"
-          placeholder="AAAA-MM-DD"
-          clearable
-          dense
-          outlined
-          @update:model-value="filtrarFecha(recargar, $event)"
-        >
-          <template #append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="filtroHasta"
-                  mask="YYYY-MM-DD"
-                  @update:model-value="filtrar(recargar)"
-                />
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-      </div>
+      <filtro-rango-fechas
+        v-model:desde="filtroDesde"
+        v-model:hasta="filtroHasta"
+        @cambio="filtrar(recargar)"
+      />
     </template>
 
     <!-- Revisión -->
@@ -225,48 +174,13 @@
         </div>
       </q-form>
 
-      <div v-if="revision" class="revision-imprimible q-mt-md">
-        <div class="row justify-end no-imprimir">
-          <q-btn
-            flat
-            no-caps
-            color="primary"
-            icon="bi-printer"
-            label="Imprimir"
-            @click="imprimir"
-          >
-            <q-tooltip class="bg-dark">
-              Imprime la revisión o guárdala como PDF
-            </q-tooltip>
-          </q-btn>
-        </div>
-        <!-- Reporte PDF: solo con respuesta de Equifax (no se vuelve a consultar) -->
-        <generar-reporte
-          class="no-imprimir"
-          v-if="revision.equifax"
-          :key="revision.id"
-          :revision-id="revision.id"
-        />
-        <resultado-validacion
-          :revision="revision"
-          :cargando="procesando"
-          @continuar="dialogoDetenida = true"
-          @reintentar="continuar"
-        >
-          <template #despues-calificacion>
-            <datos-cliente :cliente="revision.cliente" />
-          </template>
-        </resultado-validacion>
-        <!-- Oculto hasta llegar a la validación 4 (consulta a Equifax) -->
-        <datos-crediticios
-          v-if="revision.equifax"
-          :equifax="revision.equifax"
-          :cliente="revision.cliente"
-          :relacion="revision.relacion_laboral"
-          :consultado-at="revision.equifax_consultado_at"
-        />
-        <relacion-laboral :relacion="revision.relacion_laboral" />
-      </div>
+      <detalle-revision
+        v-if="revision"
+        :revision="revision"
+        :cargando="procesando"
+        @continuar="dialogoDetenida = true"
+        @reintentar="continuar"
+      />
 
       <!-- Al detenerse: con permiso se continúa, sin él solo se cierra -->
       <dialogo-revision-detenida

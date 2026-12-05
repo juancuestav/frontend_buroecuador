@@ -82,30 +82,7 @@
           @update:model-value="filtrar(recargar)"
         />
       </div>
-      <div class="col-6 col-md">
-        <label class="q-mb-sm block">Desde</label>
-        <q-input
-          v-model="filtroDesde"
-          mask="####-##-##"
-          placeholder="AAAA-MM-DD"
-          clearable
-          dense
-          outlined
-          @update:model-value="filtrarFecha(recargar, $event)"
-        />
-      </div>
-      <div class="col-6 col-md">
-        <label class="q-mb-sm block">Hasta</label>
-        <q-input
-          v-model="filtroHasta"
-          mask="####-##-##"
-          placeholder="AAAA-MM-DD"
-          clearable
-          dense
-          outlined
-          @update:model-value="filtrarFecha(recargar, $event)"
-        />
-      </div>
+      <filtro-rango-fechas v-model:desde="filtroDesde" v-model:hasta="filtroHasta" @cambio="filtrar(recargar)" />
     </template>
 
     <!-- Solicitud: flujo por pasos (asesor, sin enviar) o detalle y gestión -->

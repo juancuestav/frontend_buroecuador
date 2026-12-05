@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { CampoLectura } from '../../domain/RevisionCredito'
+import { CampoLectura } from './CampoLectura'
 
 defineProps<{ campos: CampoLectura[]; soloTexto?: boolean }>()
 </script>

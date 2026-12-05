@@ -4,6 +4,7 @@ import {
   createRouter,
   createWebHashHistory,
   createWebHistory,
+  NavigationGuardNext,
   RouteLocationNormalized,
 } from 'vue-router'
 
@@ -83,7 +84,7 @@ export default route(function (/* { store, ssrContext } */) {
  *****************/
 const routerAutenticadoBuroCreditoEcuador = (
   to: RouteLocationNormalized,
-  next: (params?: Record<string, string>) => void,
+  next: NavigationGuardNext,
   sessionIniciada: boolean,
   correoVerificado: boolean
 ) => {
@@ -106,7 +107,8 @@ const routerAutenticadoBuroCreditoEcuador = (
     }
   } else {
     console.log('dentro de login')
-    next({ name: 'Login' })
+    // Tras iniciar sesión se vuelve a la página pedida (p. ej. un enlace de WhatsApp)
+    next({ name: 'Login', query: { redirect: to.fullPath } })
   }
 }
 

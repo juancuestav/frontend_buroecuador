@@ -96,7 +96,7 @@
 import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
-import { obtenerMensajeError } from 'pages/revisionCreditos/domain/formato'
+import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { DocumentoSolicitud, EstadoDocumento, SolicitudCredito } from '../../domain/SolicitudCredito'
 import { solicitudesApi } from '../../infraestructure/solicitudesApi'
 

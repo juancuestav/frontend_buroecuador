@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import SeccionRevision from 'pages/revisionCreditos/view/components/SeccionRevision.vue'
-import CamposLectura from 'pages/revisionCreditos/view/components/CamposLectura.vue'
+import CamposLectura from 'components/lectura/CamposLectura.vue'
 import {
   formatearFechaBarra,
   formatearMoneda,

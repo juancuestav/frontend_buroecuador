@@ -52,6 +52,15 @@ Casi todas las pantallas CRUD se construyen con:
 - Layouts de vista: `TabLayout.vue` (pestañas formulario/listado, slots `formulario`, `encabezado`, filtros), `SimpleLayout`, `CardLayout`, `MultiplePageLayout`, `TabLayoutFilterTabs`. Reciben `:mixin` y `:configuracionColumnas`.
 - Validación con Vuelidate usando los validadores traducidos de `shared/i18n-validators` y registrándolos con `setValidador(v$.value)`.
 
+### Piezas compartidas (reutilizar antes de escribir otra)
+
+- `components/filtros/`: `PestanasConteo` (pestañas con conteo sobre la tabla) y `FiltroRangoFechas` (Desde/Hasta con calendario para el slot `#filtros-listado`; `v-model:desde`, `v-model:hasta`, `@cambio`).
+- `components/lectura/CamposLectura.vue` (+ `CampoLectura`): campos informativos de solo lectura; `solo-texto` los muestra como etiqueta y valor, sin input.
+- `shared/filtros/useRangoFechas` (`rangoValido(desde, hasta)` avisa si el rango está invertido) y `shared/asesores/useAsesores(endpoint, habilitado)` (lista `{ asesores }` cargada al montar).
+- `shared/http/obtenerMensajeError` (mensaje de un error de axios/Laravel), `shared/http/infraestructure/datosRespuesta` (`datos<T>()` para los módulos `*Api.ts`) y `shared/estiloChip` (estilo de etiqueta de estado por color).
+- Modales maximizados con fondo sólido: `<q-card class="dialogo-solido">` (`css/glassmorphism.scss`).
+- `TabLayout` envuelve el slot `#modales` en un `<transition>`: si hay más de un modal, envolverlos en un solo `<div>`.
+
 ### HTTP
 
 - `AxiosHttpRepository.getInstance()` (singleton en `shared/http/infraestructure/`) es el cliente real; `src/boot/axios.ts` es el boilerplate de Quasar y no se usa.
@@ -84,6 +93,10 @@ El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su p
 - **Reportes Multibanco:** el frontend solo habla con Laravel (`reportes-multibanco/*`), que reenvía a n8n con una clave interna. La generación es asíncrona: `generar` devuelve el trabajo y el frontend sondea `reportes-multibanco/generaciones/{id}` hasta que n8n avisa a Laravel por callback. Los códigos de verificación (`codigos-verificacion`) se validan en el backend.
 - **Pusher:** los eventos se emiten desde `app/Events/` del backend; el frontend se suscribe a canales públicos, algunos por usuario (p. ej. `archivo-reporte-tracker-<user_id>`). El nombre de canal/evento debe coincidir en ambos repos.
 - Ambos repos despliegan a producción en cada push a `main`; las migraciones del backend se corren a mano en el servidor, así que un cambio de frontend que dependa de una columna nueva requiere migrar antes.
+
+### Créditos en línea
+
+Flujo completo (copia desde Solicitud de crédito, evaluación, checks de Guayaquil/Equifax y asignación del asesor por n8n), con diagrama de secuencia: `../backend_buro/docs/creditos-en-linea.md`. Pantalla: `src/pages/creditosEnLinea/`.
 
 ### Estilos
 

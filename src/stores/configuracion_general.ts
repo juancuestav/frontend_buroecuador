@@ -1,6 +1,7 @@
 import { Configuracion } from 'pages/configuraciones/domain/Configuracion'
 import { ConfiguracionController } from 'pages/configuraciones/infraestructure/ConfiguracionController'
 import { defineStore } from 'pinia'
+import { endpoints } from 'config/api'
 import { Ref, ref } from 'vue'
 
 export const useConfiguracionGeneralStore = defineStore(
@@ -10,7 +11,8 @@ export const useConfiguracionGeneralStore = defineStore(
     const configuracion: Ref<Configuracion | undefined> = ref()
 
     async function consultarConfiguracion() {
-      const controlador = new ConfiguracionController()
+      // Lectura pública: la usan todas las pantallas (y el login), con o sin permiso
+      const controlador = new ConfiguracionController(endpoints.configuraciones_generales)
       await controlador
         .listar()
         .then((response: any) => (configuracion.value = response.result[0]))
