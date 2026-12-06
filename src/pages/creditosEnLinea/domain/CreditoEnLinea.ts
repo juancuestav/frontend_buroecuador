@@ -63,7 +63,6 @@ export type EstadoCreditoEnLinea =
 
 export interface ConfiguracionCreditosEnLinea {
   validar_equifax: boolean
-  guayaquil_debe_completar: boolean
 }
 
 /** Checks de configuración que ve el Administrador (uno por clave) */
@@ -77,14 +76,7 @@ export const OPCIONES_CONFIGURACION: {
     clave: 'validar_equifax',
     titulo: 'Habilitar Validaciones Equifax',
     descripcion:
-      'Activo: las solicitudes de Guayaquil consultan Equifax (consulta pagada). Inactivo: no se hacen consultas nuevas; se usa la consulta guardada de los últimos 30 días y, si no hay, queda "Pendiente Equifax". Fuera de Guayaquil siempre se usa solo la consulta guardada; se puede consultar a mano con "Reintentar".',
+      'Las solicitudes se evalúan cuando el cliente verifica su celular con el código. Activo: las de Guayaquil consultan Equifax (consulta pagada). Inactivo: no se hacen consultas nuevas; se usa la consulta guardada de los últimos 30 días y, si no hay, queda "Pendiente Equifax". Fuera de Guayaquil siempre se usa solo la consulta guardada; se puede consultar a mano con "Reintentar".',
     icono: 'bi-shield-check',
-  },
-  {
-    clave: 'guayaquil_debe_completar',
-    titulo: 'Guayaquil debe completar el formulario',
-    descripcion:
-      'Activo: las de Guayaquil se evalúan al terminar el formulario. Apagado: al guardar Contacto, como las demás (Equifax se consultaría antes del código de verificación).',
-    icono: 'bi-ui-checks',
   },
 ]
