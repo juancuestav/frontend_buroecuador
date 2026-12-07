@@ -79,8 +79,8 @@
             reutilizadas, sin costo
             <q-icon name="bi-info-circle" size="11px">
               <q-tooltip class="bg-dark" max-width="300px">
-                Revisiones que usaron una respuesta de Equifax de la misma
-                cédula de menos de 30 días, sin nueva consulta.
+                Revisiones que usaron una respuesta de Equifax guardada de la
+                misma cédula, sin nueva consulta.
               </q-tooltip>
             </q-icon>
           </div>

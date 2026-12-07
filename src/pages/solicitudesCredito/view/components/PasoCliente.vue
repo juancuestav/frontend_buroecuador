@@ -36,8 +36,7 @@
             >
               <q-tooltip class="bg-dark" max-width="300px">
                 Vuelve a buscar la revisión más reciente de la cédula. Solo se
-                consulta Equifax si no hay una consulta de {{ DIAS_VIGENCIA }}
-                días o menos.
+                consulta Equifax si la cédula nunca se consultó.
               </q-tooltip>
             </q-btn>
           </template>
@@ -51,9 +50,10 @@
           dense
         >
           <q-tooltip class="bg-dark" max-width="300px">
-            Sin marcar, se usa la última consulta guardada en Revisión de
-            créditos si tiene {{ DIAS_VIGENCIA }} días o menos. Una consulta
-            nueva tiene costo.
+            Sin marcar, se usa la revisión más reciente si tiene
+            {{ DIAS_REUSO_REVISION }} días o menos; si no, se hace una revisión
+            nueva con la última consulta de Equifax guardada, sin importar su
+            fecha. Una consulta nueva tiene costo.
           </q-tooltip>
         </q-checkbox>
       </div>
@@ -252,7 +252,8 @@ import { solicitudesApi } from '../../infraestructure/solicitudesApi'
 import CampoNumero from './CampoNumero.vue'
 import SelectorDiaPago from './SelectorDiaPago.vue'
 
-const DIAS_VIGENCIA = 30
+// Edad máxima de una revisión completa para reutilizarla (como RevisionParaSolicitud)
+const DIAS_REUSO_REVISION = 30
 
 const props = defineProps<{ solicitud: SolicitudCredito | null }>()
 const emit = defineEmits<{
@@ -430,7 +431,7 @@ watch(
         autorizado_por: solicitud.autorizado_por,
         motivo: solicitud.equifax_vigente
           ? null
-          : `La consulta de Equifax tiene más de ${DIAS_VIGENCIA} días. Actualice la revisión para continuar.`,
+          : 'La solicitud no tiene una consulta de Equifax. Actualice la revisión para continuar.',
       },
       solicitudes_existentes: solicitud.otras_solicitudes,
     }

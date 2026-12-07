@@ -76,7 +76,7 @@ export const OPCIONES_CONFIGURACION: {
     clave: 'validar_equifax',
     titulo: 'Habilitar Validaciones Equifax',
     descripcion:
-      'Solo aplica a Guayaquil. Activo: usa la consulta de Equifax guardada de los últimos 30 días y, si no hay, hace una consulta nueva (con costo). Inactivo: usa solo la consulta guardada; si no hay, queda "Pendiente Equifax". Otras ciudades: nunca hacen consultas con costo; si no hay una consulta guardada, el asesor consulta a mano con "Reintentar".',
+      'Solo aplica a Guayaquil. Activo: usa la consulta de Equifax guardada (de cualquier fecha) y, si no hay, hace una consulta nueva (con costo). Inactivo: usa solo la consulta guardada; si no hay, queda "Pendiente Equifax". Otras ciudades: nunca hacen consultas con costo; si no hay una consulta guardada, el asesor consulta a mano con "Reintentar".',
     icono: 'bi-shield-check',
   },
 ]

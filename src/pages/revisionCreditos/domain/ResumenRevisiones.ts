@@ -26,7 +26,7 @@ export interface MetricasPeriodo {
     // Llamadas reales (bitácora): las exitosas son las que consumen el servicio
     consultas_exitosas: number
     intentos_fallidos: number
-    // Revisiones que reutilizaron una respuesta de menos de 30 días (sin costo)
+    // Revisiones que reutilizaron una respuesta guardada (sin costo)
     reutilizadas: number
   }
 }

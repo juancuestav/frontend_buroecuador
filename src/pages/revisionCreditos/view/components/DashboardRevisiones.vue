@@ -191,8 +191,8 @@
                   <li>
                     <strong>Equifax:</strong> las consultas reales son llamadas
                     que devolvieron un reporte y consumen el servicio. Las
-                    reutilizadas tomaron una respuesta de menos de 30 días sin
-                    costo. El ahorro es reutilizadas ÷ (reales + reutilizadas).
+                    reutilizadas tomaron una respuesta guardada de la misma
+                    cédula, sin costo. El ahorro es reutilizadas ÷ (reales + reutilizadas).
                   </li>
                   <li>
                     <strong>Periodos:</strong> hora de Ecuador. La semana

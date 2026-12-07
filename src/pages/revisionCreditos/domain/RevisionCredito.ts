@@ -200,7 +200,6 @@ export interface ReporteDisponible {
   tipo_reporte: TipoReporte
   reporte_id: number
   generado_at: string
-  vence_at: string
 }
 
 export interface EstadoGeneracionReporte {

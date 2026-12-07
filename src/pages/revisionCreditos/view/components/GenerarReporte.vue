@@ -76,7 +76,7 @@
       <q-linear-progress indeterminate rounded color="primary" size="6px" />
     </div>
 
-    <!-- PDFs vigentes -->
+    <!-- PDFs ya generados: se reutilizan sin vencimiento -->
     <div v-if="disponibles.length" class="q-mt-lg">
       <div class="text-bold q-mb-sm">PDFs disponibles</div>
       <div
@@ -89,8 +89,7 @@
           {{ nombreTipo(r.tipo_reporte) }}
         </span>
         <div class="col text-caption text-grey-8">
-          Generado el {{ r.generado_at }} · disponible hasta el
-          {{ formatearFecha(r.vence_at) }}
+          Generado el {{ r.generado_at }}
         </div>
         <q-btn
           flat
@@ -146,7 +145,6 @@ import {
   ReporteDisponible,
   TipoReporte,
 } from '../../domain/RevisionCredito'
-import { formatearFecha } from '../../domain/formato'
 import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import SeccionRevision from './SeccionRevision.vue'
 
