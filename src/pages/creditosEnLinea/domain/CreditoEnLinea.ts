@@ -58,7 +58,7 @@ export class CreditoEnLinea extends EntidadAuditable {
 export type EstadoCreditoEnLinea =
   | 'califica'
   | 'no_califica'
-  | 'detenida'
+  | 'no_elegible'
   | 'pendiente_equifax'
 
 export interface ConfiguracionCreditosEnLinea {

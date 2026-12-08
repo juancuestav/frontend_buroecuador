@@ -378,7 +378,7 @@ async function revisar(forzar = forzarEquifax.value) {
 }
 
 /**
- * Revisión detenida: con permiso se autoriza en Revisión de créditos (o se
+ * Perfil no elegible: con permiso se autoriza en Revisión de créditos (o se
  * reintenta Equifax) y se vuelve a revisar para ver si ya puede continuar.
  */
 async function autorizar() {

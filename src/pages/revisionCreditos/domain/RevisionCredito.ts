@@ -1,6 +1,6 @@
 // Respuesta de GET/POST api/revision-creditos (RevisionCreditoResource del backend)
 
-export type EstadoRevision = 'detenida' | 'pendiente_equifax' | 'finalizada'
+export type EstadoRevision = 'no_elegible' | 'pendiente_equifax' | 'finalizada'
 export type PasoRevision = 'ed' | 'laboral'
 export type ClaveValidacion = 'ed' | 'iess' | 'ruc' | 'n'
 export type EstadoValidacion =

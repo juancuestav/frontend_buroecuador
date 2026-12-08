@@ -143,7 +143,7 @@ export default defineComponent({
     }
 
     /**
-     * Continúa una revisión detenida (solo con permiso; el backend lo indica
+     * Continúa una revisión no elegible (solo con permiso; el backend lo indica
      * en puede_continuar) o reintenta la consulta a Equifax.
      */
     async function continuar() {
@@ -169,7 +169,7 @@ export default defineComponent({
       }
     }
 
-    /** Quita de pantalla la revisión mostrada y el diálogo de revisión detenida */
+    /** Quita de pantalla la revisión mostrada y el diálogo de perfil no elegible */
     function limpiarResultado() {
       revision.value = null
       dialogoDetenida.value = false
@@ -187,9 +187,9 @@ export default defineComponent({
 
     function mostrarResultado(modelo: RevisionCredito, mensaje: string) {
       revision.value = modelo
-      dialogoDetenida.value = modelo.estado === 'detenida'
+      dialogoDetenida.value = modelo.estado === 'no_elegible'
 
-      if (modelo.estado === 'detenida') notificarAdvertencia(mensaje)
+      if (modelo.estado === 'no_elegible') notificarAdvertencia(mensaje)
       else if (modelo.estado === 'pendiente_equifax') notificarError(mensaje)
       else if (modelo.califica) notificarCorrecto(mensaje)
       else notificarInformacion(mensaje)
@@ -220,7 +220,7 @@ export default defineComponent({
         { valor: 'todos', etiqueta: 'Todos', color: colores.equifax, icono: 'bi-list-ul' },
         { valor: 'califica', etiqueta: 'Califica', color: colores.califica, icono: 'bi-check-circle' },
         { valor: 'no_califica', etiqueta: 'No califica', color: colores.no_califica, icono: 'bi-x-circle' },
-        { valor: 'detenida', etiqueta: 'Detenida', color: colores.detenida, icono: 'bi-pause-circle' },
+        { valor: 'no_elegible', etiqueta: 'No elegible', color: colores.no_elegible, icono: 'bi-slash-circle' },
         { valor: 'pendiente_equifax', etiqueta: 'Pendiente Equifax', color: colores.pendiente_equifax, icono: 'bi-cloud-slash' },
       ].map((p) => ({ ...p, total: conteos.value[p.valor] ?? null }))
     })
@@ -258,7 +258,7 @@ export default defineComponent({
     const opcionesResultado = [
       { label: 'Califica', value: 'califica' },
       { label: 'No califica', value: 'no_califica' },
-      { label: 'Detenida', value: 'detenida' },
+      { label: 'Perfil no elegible', value: 'no_elegible' },
       { label: 'Pendiente Equifax', value: 'pendiente_equifax' },
     ]
 

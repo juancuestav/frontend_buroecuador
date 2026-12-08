@@ -39,7 +39,7 @@ const { visible, instanciaId } = useGraficoVisible(contenedor)
 const sinDatos = computed(() =>
   props.serie.every(
     (d) =>
-      d.califica + d.no_califica + d.detenida + d.pendiente_equifax === 0 &&
+      d.califica + d.no_califica + d.no_elegible + d.pendiente_equifax === 0 &&
       d.equifax === 0
   )
 )

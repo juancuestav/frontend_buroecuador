@@ -16,7 +16,7 @@ export const creditosEnLineaApi = {
   asignarAsesor: (id: number, asesorId: number | null) =>
     datos<{ modelo: CreditoEnLinea; mensaje: string }>(axios.patch(`${de(id)}/asesor`, { asesor_id: asesorId })),
   revision: (id: number) => datos<{ modelo: RevisionCredito }>(axios.get(`${de(id)}/revision`)),
-  /** Continúa una revisión detenida (con permiso) o reintenta Equifax a mano */
+  /** Continúa una revisión no elegible (con permiso) o reintenta Equifax a mano */
   continuar: (id: number) =>
     datos<{ modelo: RevisionCredito; mensaje: string }>(axios.post(`${de(id)}/continuar`)),
   configuracion: () =>

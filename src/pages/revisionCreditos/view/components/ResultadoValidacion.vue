@@ -88,7 +88,7 @@
     <!-- Acciones para continuar -->
     <div v-if="revision.puede_continuar" class="row justify-end q-mt-md">
       <q-btn
-        v-if="revision.estado === 'detenida'"
+        v-if="revision.estado === 'no_elegible'"
         color="warning"
         text-color="black"
         icon-right="bi-arrow-right"
@@ -159,12 +159,12 @@ const ESTADOS: Record<
 
 const resultado = computed(() => {
   const r = props.revision
-  if (r.estado === 'detenida') {
+  if (r.estado === 'no_elegible') {
     return {
       tono: 'advertencia',
       icono: 'bi-exclamation-octagon-fill',
-      titulo: 'Perfil no califica',
-      subtitulo: `Revisión detenida en: ${
+      titulo: 'Perfil no elegible',
+      subtitulo: `No cumple: ${
         NOMBRE_PASO[r.paso_detenido ?? 'ed']
       }.${
         r.puede_continuar

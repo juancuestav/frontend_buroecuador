@@ -4,7 +4,7 @@ import { RevisionCreditoHistorial } from './RevisionCreditoHistorial'
 const CLASES_RESULTADO: Record<string, string> = {
   CALIFICA: 'text-positive text-bold',
   'NO CALIFICA': 'text-negative text-bold',
-  DETENIDA: 'text-orange-9 text-bold',
+  'PERFIL NO ELEGIBLE': 'text-orange-9 text-bold',
   'PENDIENTE EQUIFAX': 'text-blue-grey-7 text-bold',
 }
 

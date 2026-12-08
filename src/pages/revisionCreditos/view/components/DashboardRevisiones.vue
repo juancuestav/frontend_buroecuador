@@ -175,7 +175,7 @@
                   <li>
                     <strong>Cédulas:</strong> cada cédula cuenta una sola vez
                     por periodo, con el resultado de su última revisión.
-                    <em>No califican</em> incluye las detenidas (una validación
+                    <em>No califican</em> incluye los perfiles no elegibles (una validación
                     fallida nunca permite calificar); <em>sin resultado</em> son
                     las pendientes de Equifax.
                   </li>

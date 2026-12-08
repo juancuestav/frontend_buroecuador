@@ -28,7 +28,7 @@ export const solicitudesApi = {
         forzar_equifax: forzarEquifax,
       })
     ),
-  /** Autoriza (con permiso) o reintenta una revisión detenida, en Revisión de créditos */
+  /** Autoriza (con permiso) o reintenta una revisión no elegible, en Revisión de créditos */
   continuarRevision: (revisionId: number) =>
     axios.post(
       axios.getEndpoint({ endpoint: endpoints.revision_creditos, id: revisionId }) +

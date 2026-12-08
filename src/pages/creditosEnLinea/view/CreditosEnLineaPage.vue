@@ -116,6 +116,6 @@
 }
 .estado-credito-linea--califica { color: #43a047; }
 .estado-credito-linea--no_califica { color: #e53935; }
-.estado-credito-linea--detenida { color: #fb8c00; }
+.estado-credito-linea--no_elegible { color: #fb8c00; }
 .estado-credito-linea--pendiente_equifax { color: #1e88e5; }
 </style>

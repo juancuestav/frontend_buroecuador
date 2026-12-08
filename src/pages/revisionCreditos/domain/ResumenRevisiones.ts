@@ -7,19 +7,19 @@ export type AtribucionAsesor = 'consulto' | 'pertenece'
 export type EstadoResultado =
   | 'califica'
   | 'no_califica'
-  | 'detenida'
+  | 'no_elegible'
   | 'pendiente_equifax'
 
 export interface MetricasPeriodo {
   // Cada revisión cuenta, aunque se repita la cédula (estado actual)
   revisiones: Record<EstadoResultado | 'total', number>
   // Cada cédula una vez, con el resultado de su última revisión del periodo.
-  // No califican incluye las detenidas; sin resultado = pendiente de Equifax.
+  // No califican incluye los perfiles no elegibles; sin resultado = pendiente de Equifax.
   cedulas: {
     unicas: number
     califican: number
     no_califican: number
-    no_califican_detenidas: number
+    no_califican_no_elegibles: number
     sin_resultado: number
   }
   equifax: {
@@ -42,7 +42,7 @@ export interface DiaSerie {
   fecha: string
   califica: number
   no_califica: number
-  detenida: number
+  no_elegible: number
   pendiente_equifax: number
   equifax: number
 }
@@ -77,11 +77,11 @@ export const ESTADOS_RESULTADO: DefinicionEstado[] = [
     label: 'No califica',
     icono: 'bi-x-circle',
     ayuda:
-      'Revisión finalizada que no cumplió todas las validaciones (las detenidas se cuentan aparte, como en el historial).',
+      'Revisión finalizada que no cumplió todas las validaciones (los perfiles no elegibles se cuentan aparte, como en el historial).',
   },
   {
-    clave: 'detenida',
-    label: 'Detenida',
+    clave: 'no_elegible',
+    label: 'Perfil no elegible',
     icono: 'bi-pause-circle',
     ayuda:
       'Falló la edad o la relación laboral y no se continuó con las siguientes validaciones. No puede calificar.',
@@ -98,7 +98,7 @@ export const ESTADOS_RESULTADO: DefinicionEstado[] = [
 export const ORDEN_APILADO: EstadoResultado[] = [
   'califica',
   'pendiente_equifax',
-  'detenida',
+  'no_elegible',
   'no_califica',
 ]
 
@@ -114,14 +114,14 @@ export const COLORES_RESULTADO: Record<
   claro: {
     califica: '#13876a',
     no_califica: '#d3405e',
-    detenida: '#e6a540',
+    no_elegible: '#e6a540',
     pendiente_equifax: '#9599b6',
     equifax: '#4f52b3',
   },
   oscuro: {
     califica: '#1fa07c',
     no_califica: '#e0506e',
-    detenida: '#c4862a',
+    no_elegible: '#c4862a',
     pendiente_equifax: '#666a85',
     equifax: '#7f83d6',
   },

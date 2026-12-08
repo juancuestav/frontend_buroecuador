@@ -5,7 +5,7 @@ import { EstadoCreditoEnLinea } from './CreditoEnLinea'
 export const ESTADOS: Record<EstadoCreditoEnLinea, { texto: string; color: string; icono: string }> = {
   califica: { texto: 'Califica', color: '#43a047', icono: 'bi-check-circle' },
   no_califica: { texto: 'No califica', color: '#e53935', icono: 'bi-x-circle' },
-  detenida: { texto: 'Detenida', color: '#fb8c00', icono: 'bi-pause-circle' },
+  no_elegible: { texto: 'No elegible', color: '#fb8c00', icono: 'bi-slash-circle' },
   pendiente_equifax: { texto: 'Pendiente Equifax', color: '#1e88e5', icono: 'bi-hourglass-split' },
 }
 

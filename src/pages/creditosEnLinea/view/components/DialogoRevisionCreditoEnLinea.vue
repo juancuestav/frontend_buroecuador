@@ -83,7 +83,7 @@ watch(dialogoDetenida, (abierto) => {
   if (abierto) errorContinuar.value = null
 })
 
-/** Continúa una detenida (con permiso) o consulta Equifax a mano ("Reintentar") */
+/** Continúa una no elegible (con permiso) o consulta Equifax a mano ("Reintentar") */
 async function continuar() {
   if (!props.creditoId) return
   procesando.value = true
@@ -91,8 +91,8 @@ async function continuar() {
   try {
     const { modelo, mensaje } = await creditosEnLineaApi.continuar(props.creditoId)
     revision.value = modelo
-    dialogoDetenida.value = modelo.estado === 'detenida'
-    if (modelo.estado === 'detenida') notificarAdvertencia(mensaje)
+    dialogoDetenida.value = modelo.estado === 'no_elegible'
+    if (modelo.estado === 'no_elegible') notificarAdvertencia(mensaje)
     else if (modelo.estado === 'pendiente_equifax') notificarError(mensaje)
     else if (modelo.califica) notificarCorrecto(mensaje)
     else notificarInformacion(mensaje)
