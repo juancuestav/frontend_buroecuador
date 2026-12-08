@@ -289,5 +289,21 @@ function enviar() {
     padding: 16px 6px;
     min-width: 96px;
   }
+
+  // Móvil (pasos verticales): sin la sangría de 60 px bajo el título del paso,
+  // que dejaba el contenido en una franja angosta
+  @media (max-width: 599px) {
+    &.q-stepper--vertical :deep(.q-stepper__tab) {
+      padding: 12px;
+    }
+    &.q-stepper--vertical :deep(.q-stepper__step-inner) {
+      padding: 0 12px 24px;
+    }
+    // Sin sangría, la línea que une los pasos cruzaría el contenido
+    &.q-stepper--vertical :deep(.q-stepper__line::before),
+    &.q-stepper--vertical :deep(.q-stepper__line::after) {
+      display: none;
+    }
+  }
 }
 </style>

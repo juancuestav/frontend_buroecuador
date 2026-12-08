@@ -105,14 +105,17 @@
               clearable
               outlined
               dense
+              @keyup.enter="revisar"
             >
               <!-- QField cancela el submit de los clics dentro de #after: se usa @click.
-                   Enter en el campo sigue enviando el formulario. -->
+                   El formulario no tiene botón submit: Enter revisa con @keyup.enter.
+                   En móvil los botones van solo con ícono para dejar espacio a la cédula. -->
               <template #after>
                 <q-btn
                   color="primary"
                   icon="bi-search"
-                  label="Revisar"
+                  :label="$q.screen.xs ? undefined : 'Revisar'"
+                  aria-label="Revisar"
                   :loading="procesando"
                   no-caps
                   unelevated

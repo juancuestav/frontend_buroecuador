@@ -344,6 +344,14 @@ $tonos: (
     @include recortar(1);
   }
 
+  // Móvil: la tarjeta ocupa todo el ancho y sobra alto; la descripción del
+  // documento se lee en hasta 3 líneas en vez de cortarse en una
+  @media (max-width: 599px) {
+    &__detalle {
+      @include recortar(3);
+    }
+  }
+
   &__acciones {
     height: 44px;
     flex-shrink: 0;

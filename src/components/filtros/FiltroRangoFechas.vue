@@ -38,7 +38,8 @@ const props = withDefaults(
     // Columnas de cada campo dentro de la fila de filtros
     clase?: string
   }>(),
-  { clase: 'col-6 col-md' }
+  // En móvil cada fecha a todo el ancho: a media columna la fecha se corta
+  { clase: 'col-12 col-sm-6 col-md' }
 )
 
 const emit = defineEmits<{

@@ -2,6 +2,7 @@
   <q-form ref="formulario" greedy class="row q-col-gutter-md" @submit.prevent>
     <div v-for="campo in CAMPOS" :key="campo.clave" :class="campo.clase">
       <label class="q-mb-sm block">{{ campo.etiqueta }}</label>
+      <!-- Las direcciones crecen en altura: largas, en móvil se cortaban -->
       <q-input
         v-model.trim="datos[campo.clave]"
         :type="campo.clave === 'correo' ? 'email' : 'text'"
@@ -9,6 +10,7 @@
         :inputmode="campo.clave === 'celular' ? 'numeric' : undefined"
         :rules="campo.reglas"
         :disable="!editable"
+        :autogrow="campo.clave.startsWith('direccion')"
         outlined
         dense
         :hint="fuente(campo.clave)"

@@ -235,6 +235,8 @@
             </q-input>
           </div>
 
+          <!-- En móvil: Columnas y pantalla completa en una fila, filtros avanzados
+               debajo a todo el ancho (antes se pisaban) -->
           <div v-if="mostrarColumnasVisibles" class="col col-md-auto">
             <q-select
               v-model="visibleColumns"
@@ -252,8 +254,13 @@
             />
           </div>
 
-          <div v-if="$slots.filtros" class="col-auto">
+          <div
+            v-if="$slots.filtros"
+            class="col-12 col-sm-auto"
+            :class="{ 'order-last': $q.screen.xs }"
+          >
             <q-btn
+              :class="{ 'full-width': $q.screen.xs }"
               :outline="!filtrosPropiosAbiertos"
               :unelevated="filtrosPropiosAbiertos"
               color="primary"
@@ -738,10 +745,12 @@
               caption
               class="text-right text-grey-7 label-card-table"
             >
+              <!-- Separación solo horizontal: q-gutter-sm subía los botones
+                   (margen negativo arriba) y tapaban la fila anterior -->
               <div
                 v-if="col.name === 'acciones'"
                 :props="props"
-                class="q-gutter-sm"
+                class="row inline no-wrap items-center justify-end q-gutter-x-sm"
               >
                 <!-- Consultar -->
                 <q-btn
@@ -1873,6 +1882,12 @@
 // mismo que los inputs dense (40px)
 .selector-columnas {
   min-width: 200px;
+}
+
+@media (max-width: 599px) {
+  .selector-columnas {
+    min-width: 0;
+  }
 }
 
 .boton-filtros-avanzados {

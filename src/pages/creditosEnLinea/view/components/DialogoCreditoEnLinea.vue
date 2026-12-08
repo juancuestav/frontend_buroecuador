@@ -3,17 +3,29 @@
   <q-dialog :model-value="modelValue" maximized @update:model-value="emit('update:modelValue', $event)">
     <q-card v-if="credito" class="column no-wrap dialogo-solido">
       <!-- Encabezado -->
-      <q-card-section class="row items-center no-wrap q-gutter-x-md encabezado">
-        <q-avatar color="primary" text-color="white" icon="bi-person" size="44px" />
+      <!-- En móvil: sin avatar, el nombre completo en varias líneas y el estado
+           debajo, para que nada se corte -->
+      <q-card-section
+        class="row no-wrap q-gutter-x-md encabezado"
+        :class="$q.screen.xs ? 'items-start' : 'items-center'"
+      >
+        <q-avatar v-if="!$q.screen.xs" color="primary" text-color="white" icon="bi-person" size="44px" />
         <div class="col">
           <div class="text-caption text-blue-grey-7">{{ editable ? 'Editar crédito en línea' : 'Crédito en línea' }}</div>
-          <div class="text-h6 text-weight-bold ellipsis">{{ credito.nombres || 'Sin nombre' }}</div>
+          <div class="text-h6 text-weight-bold" :class="{ ellipsis: !$q.screen.xs }">
+            {{ credito.nombres || 'Sin nombre' }}
+          </div>
           <div class="text-caption text-blue-grey-7">
             Cédula {{ credito.identificacion }}
-            <span v-if="credito.created_at"> · Recibido el {{ credito.created_at }}</span>
+            <template v-if="credito.created_at">
+              <br v-if="$q.screen.xs" /><span v-else> · </span>Recibido el {{ credito.created_at }}
+            </template>
           </div>
+          <q-chip v-if="$q.screen.xs" :style="estiloEstado(credito.estado_clave)" class="text-weight-medium q-ml-none">
+            {{ credito.estado_texto }}
+          </q-chip>
         </div>
-        <q-chip :style="estiloEstado(credito.estado_clave)" class="text-weight-medium">
+        <q-chip v-if="!$q.screen.xs" :style="estiloEstado(credito.estado_clave)" class="text-weight-medium">
           {{ credito.estado_texto }}
         </q-chip>
         <q-btn flat round icon="bi-x-lg" aria-label="Cerrar" @click="cerrar" />

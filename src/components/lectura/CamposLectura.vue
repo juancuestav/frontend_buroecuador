@@ -23,12 +23,15 @@
       </template>
       <template v-else>
         <label class="block q-mb-sm">{{ campo.etiqueta }}</label>
+        <!-- autogrow: un valor largo (empresa, actividad) se lee completo en
+             varias líneas en vez de cortarse, sobre todo en móvil -->
         <q-input
-          :model-value="campo.valor ?? '—'"
+          :model-value="String(campo.valor ?? '—')"
           :input-class="campo.resaltar ? 'text-bold' : ''"
           outlined
           disable
           dense
+          autogrow
         />
       </template>
     </div>
