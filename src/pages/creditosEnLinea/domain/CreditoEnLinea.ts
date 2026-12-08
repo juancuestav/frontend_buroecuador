@@ -19,6 +19,7 @@ export class CreditoEnLinea extends EntidadAuditable {
   estado_clave: EstadoCreditoEnLinea | null
   estado_texto: string | null
   motivo: string | null
+  motivo_no_elegible: string | null
   puntaje: number | null
   revision_credito_id: number | null
   asesor_id: number | null
@@ -44,6 +45,7 @@ export class CreditoEnLinea extends EntidadAuditable {
     this.estado_clave = null
     this.estado_texto = null
     this.motivo = null
+    this.motivo_no_elegible = null
     this.puntaje = null
     this.revision_credito_id = null
     this.asesor_id = null

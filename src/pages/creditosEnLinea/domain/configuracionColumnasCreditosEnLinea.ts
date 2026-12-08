@@ -17,6 +17,14 @@ export const configuracionColumnasCreditosEnLinea: ColumnConfig<CreditoEnLinea>[
     // Colores en CreditosEnLineaPage.vue (estilos globales de la tabla)
     classes: (fila: CreditoEnLinea) => `estado-credito-linea estado-credito-linea--${fila.estado_clave}`,
   },
+  {
+    // Resumen de por qué no es elegible; el detalle está en la solicitud
+    name: 'motivo_no_elegible',
+    field: 'motivo_no_elegible',
+    label: 'Motivo no elegible',
+    align: 'left',
+    classes: 'motivo-no-elegible',
+  },
   { name: 'asesor', field: 'asesor', label: 'Asesor', align: 'left' },
   { name: 'puntaje', field: 'puntaje', label: 'Puntaje', align: 'center' },
 ]

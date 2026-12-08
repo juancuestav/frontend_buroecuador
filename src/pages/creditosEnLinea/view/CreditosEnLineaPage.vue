@@ -118,4 +118,10 @@
 .estado-credito-linea--no_califica { color: #e53935; }
 .estado-credito-linea--no_elegible { color: #fb8c00; }
 .estado-credito-linea--pendiente_equifax { color: #1e88e5; }
+/* Texto de varias palabras: que se ajuste en lugar de ensanchar la tabla */
+.motivo-no-elegible {
+  white-space: normal !important;
+  min-width: 220px;
+  max-width: 320px;
+}
 </style>
