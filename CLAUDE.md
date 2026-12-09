@@ -98,6 +98,10 @@ El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su p
 
 Flujo completo (copia desde Solicitud de crédito, evaluación, checks de Guayaquil/Equifax y asignación del asesor por n8n), con diagrama de secuencia: `../backend_buro/docs/creditos-en-linea.md`. Pantalla: `src/pages/creditosEnLinea/`.
 
+### Consultas por WhatsApp
+
+Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`).
+
 ### Estilos
 
 SCSS en `src/css/` con temas claro/oscuro (`custom-styles-light/dark.scss`) y clases de vidrio (`glass-layer`, en `glassmorphism.scss`). Íconos: Bootstrap Icons (`bi-*`) y Material; `boot/icons.ts` + `lucideIconMap.ts` mapean íconos.

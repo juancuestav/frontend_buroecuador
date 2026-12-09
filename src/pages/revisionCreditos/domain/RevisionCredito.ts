@@ -172,6 +172,8 @@ export interface RevisionCredito {
   pertenece_a: string | null
   pertenece_a_id: number | null
   created_at: string
+  // Canal de consulta (Web o WhatsApp); null en las de Créditos en línea
+  canal?: string | null
   cliente: ClienteRevision
   relacion_laboral: {
     consultada: boolean

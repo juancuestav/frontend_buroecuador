@@ -6,6 +6,18 @@
         <p class="panel-dash__subtitulo">
           Cada revisión cuenta, aunque se repita la cédula.
         </p>
+        <!-- Canal de consulta: pantalla Revisión de créditos o grupos de WhatsApp -->
+        <p class="canales">
+          <span class="canal">
+            <q-icon name="bi-globe2" size="13px" />
+            Web <strong><numero-animado :valor="revisiones.por_canal.web" /></strong>
+          </span>
+          <span class="canal">
+            <q-icon name="bi-whatsapp" size="13px" />
+            WhatsApp
+            <strong><numero-animado :valor="revisiones.por_canal.whatsapp" /></strong>
+          </span>
+        </p>
       </div>
       <div class="total">
         <span class="total__cifra">
@@ -124,6 +136,25 @@ function ancho(valor: number): string {
 </script>
 
 <style lang="scss" scoped>
+.canales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--dash-texto-secundario);
+}
+
+.canal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  strong {
+    color: var(--dash-texto, inherit);
+  }
+}
+
 .total {
   text-align: right;
   line-height: 1;

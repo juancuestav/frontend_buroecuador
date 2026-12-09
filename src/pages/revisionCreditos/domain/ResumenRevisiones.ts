@@ -11,8 +11,11 @@ export type EstadoResultado =
   | 'pendiente_equifax'
 
 export interface MetricasPeriodo {
-  // Cada revisión cuenta, aunque se repita la cédula (estado actual)
-  revisiones: Record<EstadoResultado | 'total', number>
+  // Cada revisión cuenta, aunque se repita la cédula (estado actual).
+  // Incluye los dos canales de consulta: web (Revisión de créditos) y WhatsApp.
+  revisiones: Record<EstadoResultado | 'total', number> & {
+    por_canal: { web: number; whatsapp: number }
+  }
   // Cada cédula una vez, con el resultado de su última revisión del periodo.
   // No califican incluye los perfiles no elegibles; sin resultado = pendiente de Equifax.
   cedulas: {
@@ -28,6 +31,8 @@ export interface MetricasPeriodo {
     intentos_fallidos: number
     // Revisiones que reutilizaron una respuesta guardada (sin costo)
     reutilizadas: number
+    // Consultas reales originadas por las consultas por WhatsApp
+    consultas_whatsapp: number
   }
 }
 

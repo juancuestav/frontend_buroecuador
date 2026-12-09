@@ -29,6 +29,9 @@
             </q-tooltip>
           </q-icon>
         </div>
+        <div v-if="equifax.consultas_whatsapp" class="principal__leyenda">
+          {{ equifax.consultas_whatsapp }} por consultas de WhatsApp
+        </div>
       </div>
     </div>
 

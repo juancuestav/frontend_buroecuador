@@ -2,6 +2,8 @@
   <seccion-revision
     label="Resultado de la revisión"
     :caption="`Revisión #${revision.id} · ${revision.created_at}${
+      revision.canal === 'WhatsApp' ? ' · Consulta por WhatsApp' : ''
+    }${
       revision.asesor ? ' · ' + revision.asesor : ''
     }${
       revision.pertenece_a && revision.pertenece_a_id !== revision.asesor_id

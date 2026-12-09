@@ -48,6 +48,10 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    labelCustomListado: {
+      type: String,
+      default: 'Listado',
+    },
     permitirGuardar: {
       type: Boolean,
       default: true,

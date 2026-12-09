@@ -180,6 +180,12 @@
                     las pendientes de Equifax.
                   </li>
                   <li>
+                    <strong>Canal:</strong> cuenta las revisiones hechas en
+                    esta pantalla (web) y las consultas de los grupos de
+                    WhatsApp. "Ver en el historial" muestra las de la web; las
+                    de WhatsApp están en la pestaña Consultas Whatsapp.
+                  </li>
+                  <li>
                     <strong>% califica:</strong> cédulas que califican sobre las
                     que tienen resultado (califican + no califican).
                   </li>

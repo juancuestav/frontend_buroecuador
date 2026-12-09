@@ -11,6 +11,7 @@ import DialogoRevisionDetenida from './components/DialogoRevisionDetenida.vue'
 import DashboardRevisiones from './components/DashboardRevisiones.vue'
 import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo.vue'
 import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
+import ConsultasWhatsapp from './components/consultasWhatsapp/ConsultasWhatsapp.vue'
 
 // Logica y controladores
 import { ContenedorSimpleMixin } from 'shared/contenedor/modules/simple/application/ContenedorSimpleMixin'
@@ -34,6 +35,7 @@ export default defineComponent({
     DashboardRevisiones,
     PestanasConteo,
     FiltroRangoFechas,
+    ConsultasWhatsapp,
   },
   setup() {
     const mixin = new ContenedorSimpleMixin(
@@ -201,6 +203,27 @@ export default defineComponent({
       cedula.value = modelo.identificacion
     })
 
+    /** "Ver la revisión" de una consulta por WhatsApp: la abre en la pestaña Revisión */
+    async function abrirRevision(id: number) {
+      cargando.activar()
+      try {
+        const response: any = await axios.get(
+          axios.getEndpoint({ endpoint: endpoints.revision_creditos, id })
+        )
+        revision.value = response.data.modelo
+        cedula.value = response.data.modelo.identificacion
+        tabs.value = 'formulario'
+      } catch (error: any) {
+        notificarError(obtenerMensajeError(error, 'No se pudo abrir la revisión.'))
+      } finally {
+        cargando.desactivar()
+      }
+    }
+
+    // Las consultas por WhatsApp llegan sin pasar por esta pantalla: la
+    // pestaña se actualiza cada vez que se vuelve a ella
+    const consultasWhatsapp = ref<InstanceType<typeof ConsultasWhatsapp> | null>(null)
+
     /*************
      * Historial
      *************/
@@ -236,6 +259,10 @@ export default defineComponent({
     const dashboard = ref<InstanceType<typeof DashboardRevisiones> | null>(null)
 
     watch(tabs, (tab) => {
+      if (tab === 'custom-listado') {
+        consultasWhatsapp.value?.cargar()
+        return
+      }
       if (tab === 'dashboard') {
         if (resumenDesactualizado && dashboard.value) dashboard.value.cargar()
         resumenDesactualizado = false
@@ -329,6 +356,8 @@ export default defineComponent({
       filtrar,
       dashboard,
       verEnHistorial,
+      consultasWhatsapp,
+      abrirRevision,
     }
   },
 })

@@ -11,7 +11,14 @@
     :puede-exportar="false"
     paginate
     listado-diferido
+    mostrar-custom-listado
+    label-custom-listado="Consultas Whatsapp"
   >
+    <!-- Consultas desde los grupos de WhatsApp (internos y externos) -->
+    <template #custom-listado>
+      <consultas-whatsapp ref="consultasWhatsapp" @ver-revision="abrirRevision" />
+    </template>
+
     <!-- Dashboard en su propia pestaña -->
     <template #dashboard>
       <dashboard-revisiones

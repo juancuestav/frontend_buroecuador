@@ -49,7 +49,7 @@
       <q-tab
         v-if="mostrarCustomListado"
         name="custom-listado"
-        label="Listado"
+        :label="labelCustomListado"
         :class="{ 'tab-inactive': tabs !== 'custom-listado' }"
         no-caps
       />
