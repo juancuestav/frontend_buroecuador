@@ -52,6 +52,33 @@ export interface GrupoWhatsapp {
   integrantes?: IntegranteWhatsapp[]
 }
 
+/** Grupo de WhatsApp en el que está el número que responde las consultas */
+export interface GrupoWhatsappDisponible {
+  jid: string
+  // null: el grupo no tiene asunto en WhatsApp
+  nombre: string | null
+  participantes: number | null
+  registrado: boolean
+  nombre_registrado: string | null
+}
+
+/** Participante de un grupo en WhatsApp (para dar de alta integrantes) */
+export interface ParticipanteWhatsapp {
+  numero: string
+  admin: boolean
+  // Nombre si ya es integrante del grupo en Buró
+  integrante: string | null
+  // Usuario de Buró cuyo celular coincide
+  user_id: number | null
+  usuario: string | null
+}
+
+/** 593991234567 → +593 99 123 4567 */
+export function formatearNumero(numero: string): string {
+  const m = /^593(\d{2})(\d{3})(\d{4})$/.exec(numero)
+  return m ? `+593 ${m[1]} ${m[2]} ${m[3]}` : `+${numero}`
+}
+
 export const ETIQUETAS_RESULTADO: Record<string, string> = {
   califica: 'Califica',
   no_califica: 'No califica',
