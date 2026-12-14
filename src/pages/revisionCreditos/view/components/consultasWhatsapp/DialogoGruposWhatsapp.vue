@@ -80,55 +80,13 @@
             </p>
 
             <label class="q-mb-sm block">Grupo de WhatsApp</label>
-            <q-select
-              :model-value="grupo.jid || null"
-              :options="opcionesWhatsapp"
-              option-value="jid"
-              :option-label="etiquetaGrupoWhatsapp"
-              option-disable="registrado"
-              :loading="cargandoWhatsapp"
-              :placeholder="grupo.jid ? undefined : 'Buscar por nombre del grupo'"
-              :hint="grupo.jid ? `Identificador: ${grupo.jid}` : 'Grupos en los que está el número que responde las consultas.'"
-              use-input
-              input-debounce="0"
-              emit-value
-              map-options
-              clearable
-              dense
-              outlined
-              @filter="filtrarGruposWhatsapp"
-              @update:model-value="elegirGrupoWhatsapp"
-            >
-              <template #option="{ itemProps, opt }">
-                <q-item v-bind="itemProps">
-                  <q-item-section avatar>
-                    <q-icon name="bi-people" :color="opt.registrado ? 'grey-6' : 'positive'" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>{{ etiquetaGrupoWhatsapp(opt) }}</q-item-label>
-                    <q-item-label caption>
-                      {{ opt.participantes != null ? `${opt.participantes} participantes` : opt.jid }}
-                    </q-item-label>
-                  </q-item-section>
-                  <q-item-section v-if="opt.registrado" side>
-                    <q-badge color="grey-6" :label="`Ya registrado: ${opt.nombre_registrado}`" />
-                  </q-item-section>
-                </q-item>
-              </template>
-              <template #no-option>
-                <q-item>
-                  <q-item-section class="text-grey-7">
-                    {{ cargandoWhatsapp ? 'Cargando grupos…' : 'No hay grupos con ese nombre.' }}
-                  </q-item-section>
-                </q-item>
-              </template>
-              <template #after>
-                <q-btn icon="bi-arrow-clockwise" flat round dense :disable="cargandoWhatsapp" @click="cargarGruposWhatsapp(true)">
-                  <q-tooltip class="bg-dark">Actualizar la lista de grupos</q-tooltip>
-                </q-btn>
-              </template>
-            </q-select>
-            <div v-if="avisoWhatsapp" class="text-caption text-orange-9 q-mt-xs">{{ avisoWhatsapp }}</div>
+            <selector-grupo-whatsapp
+              v-model="grupo.jid"
+              :cargar-grupos="consultasWhatsappApi.gruposWhatsapp"
+              hint="Grupos en los que está el número que responde las consultas."
+              @elegir="grupo.nombre = $event ? nombreGrupoWhatsapp($event) : ''"
+              @renombrados="cargar()"
+            />
 
             <q-toggle v-model="grupo.activo" class="q-mt-md" label="Activo: el número responde las consultas de este grupo" />
 
@@ -334,13 +292,10 @@ import { endpoints } from 'config/api'
 import { useAsesores } from 'shared/asesores/useAsesores'
 import { useNotificaciones } from 'shared/notificaciones'
 import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
-import {
-  formatearNumero,
-  GrupoWhatsapp,
-  GrupoWhatsappDisponible,
-  IntegranteWhatsapp,
-} from '../../../domain/ConsultaWhatsapp'
+import { formatearNumero, GrupoWhatsapp, IntegranteWhatsapp } from '../../../domain/ConsultaWhatsapp'
 import { consultasWhatsappApi } from '../../../infraestructure/consultasWhatsappApi'
+import { nombreGrupoWhatsapp } from 'shared/whatsapp/gruposWhatsapp'
+import SelectorGrupoWhatsapp from 'components/whatsapp/SelectorGrupoWhatsapp.vue'
 import AgregarDesdeGrupo from './AgregarDesdeGrupo.vue'
 
 defineProps<{ modelValue: boolean }>()
@@ -403,12 +358,17 @@ function seleccionarGrupo(id: number | null) {
 
 /**
  * Al terminar de abrirse (no durante la animación): carga los grupos y, en
- * segundo plano, la lista de grupos de WhatsApp, para que "Nuevo grupo" la
- * tenga lista sin esperar.
+ * segundo plano, pide la lista de WhatsApp: deja lista la de "Nuevo grupo" (se
+ * guarda unos minutos) y pone al día los nombres de los grupos registrados.
  */
 function alMostrar() {
   cargar()
-  if (!gruposWhatsapp.value.length && !cargandoWhatsapp.value) cargarGruposWhatsapp()
+  consultasWhatsappApi
+    .gruposWhatsapp()
+    .then((r) => {
+      if (r.renombrados) cargar()
+    })
+    .catch(() => undefined)
 }
 
 /**
@@ -434,8 +394,6 @@ function nuevoGrupo() {
   grupo.value = { id: null, nombre: '', jid: '', activo: true, integrantes: [] }
   integrante.value = null
   desdeGrupo.value = false
-  // Ya se pidió al abrir el diálogo; solo se vuelve a pedir si no llegó
-  if (!gruposWhatsapp.value.length && !cargandoWhatsapp.value) cargarGruposWhatsapp()
 }
 
 function cancelarNuevo() {
@@ -475,56 +433,6 @@ async function cambiarActivo(activo: boolean) {
   } finally {
     guardando.value = false
   }
-}
-
-/*************************************
- * Grupos de WhatsApp para elegir
- *************************************/
-const gruposWhatsapp = ref<GrupoWhatsappDisponible[]>([])
-const cargandoWhatsapp = ref(false)
-const avisoWhatsapp = ref<string | null>(null)
-const busqueda = ref('')
-
-const opcionesWhatsapp = computed(() => {
-  const texto = busqueda.value.trim().toLowerCase()
-  if (!texto) return gruposWhatsapp.value
-  return gruposWhatsapp.value.filter((g) => `${g.nombre ?? ''} ${g.jid}`.toLowerCase().includes(texto))
-})
-
-function etiquetaGrupoWhatsapp(g: GrupoWhatsappDisponible | string): string {
-  if (typeof g === 'string') return g
-  return g.nombre || 'Grupo sin nombre'
-}
-
-async function cargarGruposWhatsapp(actualizar = false) {
-  cargandoWhatsapp.value = true
-  avisoWhatsapp.value = null
-  try {
-    const respuesta = await consultasWhatsappApi.gruposWhatsapp(actualizar)
-    gruposWhatsapp.value = respuesta.grupos
-    // Algún grupo registrado cambió de nombre en WhatsApp: la lista lo muestra ya
-    if (respuesta.renombrados) await cargar()
-    if (respuesta.incompleto) {
-      avisoWhatsapp.value = 'La lista puede estar incompleta. Actualícela en unos minutos.'
-    }
-  } catch (error) {
-    gruposWhatsapp.value = []
-    avisoWhatsapp.value = obtenerMensajeError(error, 'No se pudo obtener la lista de grupos de WhatsApp.')
-  } finally {
-    cargandoWhatsapp.value = false
-  }
-}
-
-function filtrarGruposWhatsapp(valor: string, actualizar: (fn: () => void) => void) {
-  actualizar(() => (busqueda.value = valor))
-}
-
-function elegirGrupoWhatsapp(jid: string | null) {
-  if (!grupo.value) return
-  const elegido = gruposWhatsapp.value.find((g) => g.jid === jid)
-  grupo.value.jid = elegido?.jid ?? ''
-  // Se registra con el nombre que tiene en WhatsApp
-  grupo.value.nombre = elegido ? etiquetaGrupoWhatsapp(elegido) : ''
 }
 
 /*************************************

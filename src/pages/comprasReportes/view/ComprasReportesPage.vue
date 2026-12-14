@@ -6,6 +6,9 @@
           Panel de Compras de Reportes
         </div>
 
+        <!-- Grupo y turno de asesores que reciben cada venta (solo el Administrador) -->
+        <tarjeta-grupo-asignacion uso="compras_reportes" class="q-mb-md" />
+
         <!-- Resumen -->
         <div class="row q-col-gutter-sm q-mb-md">
           <div class="col-6 col-md-3">
@@ -175,6 +178,7 @@ import { date } from 'quasar'
 import MultiplePageLayout from 'src/shared/contenedor/modules/simple/view/MultiplePageLayout.vue'
 import EssentialTablePagination from 'components/tables/view/EssentialTablePagination.vue'
 import VerCompraReporte from './VerCompraReporte.vue'
+import TarjetaGrupoAsignacion from 'components/gruposAsignacion/TarjetaGrupoAsignacion.vue'
 import { ContenedorSimpleMixin } from 'shared/contenedor/modules/simple/application/ContenedorSimpleMixin'
 import { CompraReporte } from '../domain/CompraReporte'
 import { CompraReporteController } from '../infraestructure/CompraReporteController'

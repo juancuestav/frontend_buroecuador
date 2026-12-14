@@ -15,8 +15,10 @@
     :accion3="accionRevision"
     paginate
   >
-    <!-- Checks de Créditos en línea (solo el Administrador) -->
+    <!-- Grupo y turno de asesores de los avisos, y checks de Créditos en línea
+         (solo el Administrador) -->
     <template #encabezado>
+      <tarjeta-grupo-asignacion uso="solicitudes_credito_en_linea" class="q-mb-md" />
       <div v-if="puedeConfigurar" class="glass-layer glass-layer--inputs q-pa-md q-mb-md q-gutter-y-sm">
         <div v-for="opcion in OPCIONES_CONFIGURACION" :key="opcion.clave" class="row items-center no-wrap">
           <q-icon :name="opcion.icono" size="24px" class="q-mr-md" />

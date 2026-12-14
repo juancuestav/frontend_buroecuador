@@ -102,6 +102,10 @@ Flujo completo (copia desde Solicitud de crédito, evaluación, checks de Guayaq
 
 Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`).
 
+### Grupos de asignación
+
+Grupo de WhatsApp de cada aviso (ventas de reportes, créditos en línea) y su turno de asesores; Buró es la fuente única y n8n le pide el asesor de turno: `../backend_buro/docs/grupos-asignacion.md`. Componente reutilizable `components/gruposAsignacion/TarjetaGrupoAsignacion.vue` (`uso="…"`; solo se muestra con `administrar.grupos_asignacion`) en Créditos en línea y Compras de Reportes; API y tipos en `shared/gruposAsignacion/`. El selector de grupos de WhatsApp (`components/whatsapp/SelectorGrupoWhatsapp.vue`, tipos en `shared/whatsapp/gruposWhatsapp.ts`) se comparte con Consultas Whatsapp.
+
 ### Estilos
 
 SCSS en `src/css/` con temas claro/oscuro (`custom-styles-light/dark.scss`) y clases de vidrio (`glass-layer`, en `glassmorphism.scss`). Íconos: Bootstrap Icons (`bi-*`) y Material; `boot/icons.ts` + `lucideIconMap.ts` mapean íconos.

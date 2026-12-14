@@ -1,5 +1,9 @@
 // Pestaña "Consultas Whatsapp" de Revisión de créditos (ConsultaWhatsappController del backend)
 
+// Compartidos con los grupos de asignación
+export { formatearNumero } from 'shared/whatsapp/gruposWhatsapp'
+export type { GrupoWhatsappDisponible } from 'shared/whatsapp/gruposWhatsapp'
+
 /** Resultado de la consulta; sin_resultado = no está en el Registro Civil o falló */
 export type ResultadoConsultaWhatsapp =
   | 'califica'
@@ -52,16 +56,6 @@ export interface GrupoWhatsapp {
   integrantes?: IntegranteWhatsapp[]
 }
 
-/** Grupo de WhatsApp en el que está el número que responde las consultas */
-export interface GrupoWhatsappDisponible {
-  jid: string
-  // null: el grupo no tiene asunto en WhatsApp
-  nombre: string | null
-  participantes: number | null
-  registrado: boolean
-  nombre_registrado: string | null
-}
-
 /** Participante de un grupo en WhatsApp (para dar de alta integrantes) */
 export interface ParticipanteWhatsapp {
   numero: string
@@ -73,11 +67,6 @@ export interface ParticipanteWhatsapp {
   usuario: string | null
 }
 
-/** 593991234567 → +593 99 123 4567 */
-export function formatearNumero(numero: string): string {
-  const m = /^593(\d{2})(\d{3})(\d{4})$/.exec(numero)
-  return m ? `+593 ${m[1]} ${m[2]} ${m[3]}` : `+${numero}`
-}
 
 export const ETIQUETAS_RESULTADO: Record<string, string> = {
   califica: 'Califica',

@@ -9,6 +9,7 @@ import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo
 import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
 import DialogoCreditoEnLinea from './components/DialogoCreditoEnLinea.vue'
 import DialogoRevisionCreditoEnLinea from './components/DialogoRevisionCreditoEnLinea.vue'
+import TarjetaGrupoAsignacion from 'components/gruposAsignacion/TarjetaGrupoAsignacion.vue'
 
 // Logica y controladores
 import { ContenedorSimpleMixin } from 'shared/contenedor/modules/simple/application/ContenedorSimpleMixin'
@@ -31,6 +32,7 @@ export default defineComponent({
     FiltroRangoFechas,
     DialogoCreditoEnLinea,
     DialogoRevisionCreditoEnLinea,
+    TarjetaGrupoAsignacion,
   },
   setup() {
     const mixin = new ContenedorSimpleMixin(CreditoEnLinea, new CreditoEnLineaController())
