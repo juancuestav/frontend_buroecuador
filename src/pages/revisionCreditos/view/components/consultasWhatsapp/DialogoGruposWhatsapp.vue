@@ -50,6 +50,9 @@
                 <q-item-label caption>
                   {{ (g.integrantes?.length ?? 0) === 1 ? '1 integrante' : `${g.integrantes?.length ?? 0} integrantes` }}
                 </q-item-label>
+                <q-item-label v-if="g.tipo === 'validador' || g.reenviar_a_bancos" caption class="text-primary">
+                  {{ g.tipo === 'validador' ? `Validador · ${nombreBanco(g.banco)}` : 'Reenvía a bancos' }}
+                </q-item-label>
               </q-item-section>
               <q-item-section v-if="!g.activo" side>
                 <q-badge color="grey-6" label="Inactivo" />
@@ -88,7 +91,22 @@
               @renombrados="cargar()"
             />
 
-            <q-toggle v-model="grupo.activo" class="q-mt-md" label="Activo: el número responde las consultas de este grupo" />
+            <label class="q-mb-xs q-mt-md block">Uso del grupo</label>
+            <q-option-group
+              :model-value="usoDe(grupo)"
+              :options="opcionesUso"
+              type="radio"
+              dense
+              @update:model-value="Object.assign(grupo, datosUso($event))"
+            />
+            <q-toggle
+              v-if="grupo.tipo !== 'validador'"
+              v-model="grupo.reenviar_a_bancos"
+              class="q-mt-sm"
+              label="Reenviar a los bancos las cédulas que califican"
+            />
+
+            <q-toggle v-model="grupo.activo" class="q-mt-sm" label="Activo: el número responde las consultas de este grupo" />
 
             <div class="row justify-end q-gutter-sm q-mt-lg">
               <q-btn label="Cancelar" no-caps flat @click="cancelarNuevo" />
@@ -134,12 +152,39 @@
               />
             </div>
 
+            <!-- Uso del grupo: consulta (con o sin reenvío a bancos) o validador de un banco -->
+            <div class="row items-center q-col-gutter-sm q-mt-sm">
+              <div class="col-12 col-sm-6">
+                <q-select
+                  :model-value="usoDe(grupo)"
+                  :options="opcionesUso"
+                  option-disable="disable"
+                  emit-value
+                  map-options
+                  dense
+                  outlined
+                  label="Uso del grupo"
+                  :disable="guardando"
+                  @update:model-value="guardarCambio(datosUso($event), 'Uso del grupo guardado.')"
+                />
+              </div>
+              <div v-if="grupo.tipo !== 'validador'" class="col-12 col-sm-6">
+                <q-toggle
+                  :model-value="!!grupo.reenviar_a_bancos"
+                  :disable="guardando"
+                  label="Reenviar a bancos las que califican"
+                  @update:model-value="guardarCambio({ reenviar_a_bancos: $event }, $event ? 'Las cédulas que califiquen se reenviarán a los bancos.' : 'Ya no se reenvían cédulas a los bancos.')"
+                />
+              </div>
+            </div>
+            <div class="text-caption text-grey-7 q-mt-xs">{{ descripcionUso }}</div>
+
             <q-separator class="q-my-md" />
 
             <!-- Integrantes -->
             <div class="row items-center q-mb-sm">
               <div class="text-subtitle1 text-bold">
-                Integrantes
+                {{ grupo.tipo === 'validador' ? 'Asesores del banco' : 'Integrantes' }}
                 <span class="text-grey-7 text-weight-regular">({{ grupo.integrantes?.length ?? 0 }})</span>
               </div>
               <q-space />
@@ -159,7 +204,9 @@
 
             <q-banner v-if="sinIntegrantes && !desdeGrupo && !integrante" dense rounded class="bg-orange-1 text-orange-10 q-mb-md">
               <template #avatar><q-icon name="bi-info-circle" /></template>
-              Nadie puede consultar todavía: agregue a las personas del grupo que estarán habilitadas.
+              {{ grupo.tipo === 'validador'
+                ? 'Nadie puede responder todavía: agregue al asesor del banco desde el grupo.'
+                : 'Nadie puede consultar todavía: agregue a las personas del grupo que estarán habilitadas.' }}
             </q-banner>
 
             <!-- Alta de varios integrantes marcando participantes del grupo en WhatsApp -->
@@ -296,6 +343,7 @@ import { formatearNumero, GrupoWhatsapp, IntegranteWhatsapp } from '../../../dom
 import { consultasWhatsappApi } from '../../../infraestructure/consultasWhatsappApi'
 import { nombreGrupoWhatsapp } from 'shared/whatsapp/gruposWhatsapp'
 import SelectorGrupoWhatsapp from 'components/whatsapp/SelectorGrupoWhatsapp.vue'
+import { BancoValidador } from 'shared/validacionesBanco/validacionesBanco'
 import AgregarDesdeGrupo from './AgregarDesdeGrupo.vue'
 
 defineProps<{ modelValue: boolean }>()
@@ -337,7 +385,9 @@ const columnas: QTableColumn<IntegranteWhatsapp>[] = [
 async function cargar(idSeleccionado: number | null = grupoId.value) {
   cargandoGrupos.value = true
   try {
-    grupos.value = (await consultasWhatsappApi.grupos()).grupos
+    const respuesta = await consultasWhatsappApi.grupos()
+    grupos.value = respuesta.grupos
+    bancos.value = respuesta.bancos ?? []
     seleccionarGrupo(idSeleccionado ?? grupos.value[0]?.id ?? null)
   } catch (error) {
     notificarError(obtenerMensajeError(error, 'No se pudieron cargar los grupos.'))
@@ -391,7 +441,7 @@ function copiar(texto: string) {
  *************************************/
 function nuevoGrupo() {
   creando.value = true
-  grupo.value = { id: null, nombre: '', jid: '', activo: true, integrantes: [] }
+  grupo.value = { id: null, nombre: '', jid: '', activo: true, tipo: 'consulta', banco: null, reenviar_a_bancos: false, integrantes: [] }
   integrante.value = null
   desdeGrupo.value = false
 }
@@ -421,19 +471,68 @@ async function crearGrupo() {
  * Activar o desactivar el grupo (nombre e identificador vienen de WhatsApp)
  *************************************/
 async function cambiarActivo(activo: boolean) {
+  await guardarCambio({ activo }, activo ? 'Grupo activado.' : 'Grupo desactivado: el número ya no responde sus consultas.')
+}
+
+/** Guarda un cambio del grupo seleccionado (estado, uso o reenvío a bancos) */
+async function guardarCambio(cambios: Partial<GrupoWhatsapp>, mensaje: string) {
   if (!grupo.value?.id) return
   guardando.value = true
   try {
-    await consultasWhatsappApi.guardarGrupo({ ...grupo.value, activo })
-    notificarCorrecto(activo ? 'Grupo activado.' : 'Grupo desactivado: el número ya no responde sus consultas.')
+    await consultasWhatsappApi.guardarGrupo({ ...grupo.value, ...cambios })
+    notificarCorrecto(mensaje)
     emit('guardado')
     await cargar(grupo.value.id)
   } catch (error) {
-    notificarError(obtenerMensajeError(error, 'No se pudo cambiar el estado del grupo.'))
+    notificarError(obtenerMensajeError(error, 'No se pudo guardar el cambio del grupo.'))
   } finally {
     guardando.value = false
   }
 }
+
+/*************************************
+ * Uso del grupo (validador en bancos): consulta, o validador de un banco cuyo
+ * asesor responde con "Responder" a las cédulas reenviadas
+ *************************************/
+const bancos = ref<BancoValidador[]>([])
+
+function nombreBanco(clave: string | null | undefined): string {
+  return bancos.value.find((b) => b.clave === clave)?.nombre ?? clave ?? ''
+}
+
+function usoDe(g: GrupoWhatsapp): string {
+  return g.tipo === 'validador' ? `validador:${g.banco}` : 'consulta'
+}
+
+function datosUso(uso: string): Partial<GrupoWhatsapp> {
+  return uso === 'consulta'
+    ? { tipo: 'consulta', banco: null }
+    : { tipo: 'validador', banco: uso.split(':')[1], reenviar_a_bancos: false }
+}
+
+/** Un validador por banco: el banco que ya tiene otro grupo no se puede elegir */
+const opcionesUso = computed(() => [
+  { value: 'consulta', label: 'Consulta: sus integrantes consultan cédulas' },
+  ...bancos.value.map((b) => {
+    const ocupado = grupos.value.find((g) => g.tipo === 'validador' && g.banco === b.clave && g.id !== grupo.value?.id)
+    return {
+      value: `validador:${b.clave}`,
+      label: `Validador de ${b.nombre}` + (ocupado ? ` (ya es ${ocupado.nombre})` : ''),
+      disable: !!ocupado,
+    }
+  }),
+])
+
+const descripcionUso = computed(() => {
+  const g = grupo.value
+  if (!g) return ''
+  if (g.tipo === 'validador') {
+    return `Recibe las cédulas que califican en los grupos que reenvían a bancos. Su asesor responde con "Responder" y la respuesta vuelve al grupo de origen y a la columna ${bancos.value.find((b) => b.clave === g.banco)?.columna ?? ''} de Revisión de créditos.`
+  }
+  return g.reenviar_a_bancos
+    ? 'Sus integrantes consultan cédulas; las que califican se reenvían a los grupos validadores de los bancos.'
+    : 'Sus integrantes consultan cédulas con el motor de crédito.'
+})
 
 /*************************************
  * Integrantes

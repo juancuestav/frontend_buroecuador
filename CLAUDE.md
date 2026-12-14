@@ -100,7 +100,7 @@ Flujo completo (copia desde Solicitud de crédito, evaluación, checks de Guayaq
 
 ### Consultas por WhatsApp
 
-Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`).
+Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`). **Validador en bancos** (mismo documento): las cédulas que califican se reenvían a los grupos validadores de Banco Pichincha y Banco Guayaquil y la respuesta del asesor vuelve al grupo; columnas por banco con `components/validacionesBanco/` (`CeldaBanco`, `DialogoHistorialBanco`) y API en `shared/validacionesBanco/`.
 
 ### Grupos de asignación
 

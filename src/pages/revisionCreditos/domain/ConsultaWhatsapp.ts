@@ -2,6 +2,7 @@
 
 // Compartidos con los grupos de asignación
 export { formatearNumero } from 'shared/whatsapp/gruposWhatsapp'
+import type { BancoValidador, CeldaValidacionBanco } from 'shared/validacionesBanco/validacionesBanco'
 export type { GrupoWhatsappDisponible } from 'shared/whatsapp/gruposWhatsapp'
 
 /** Resultado de la consulta; sin_resultado = no está en el Registro Civil o falló */
@@ -29,12 +30,16 @@ export interface ConsultaWhatsapp {
   estado: 'pendiente' | 'evaluada' | 'error'
   score: number | null
   revision_credito_id: number | null
+  // Validador en bancos: última respuesta de cada banco a la cédula (por clave de banco)
+  bancos?: Record<string, CeldaValidacionBanco | null> | null
 }
 
 export interface ListadoConsultasWhatsapp {
   results: ConsultaWhatsapp[]
   meta: { current_page: number; last_page: number; per_page: number; total: number }
   conteos: Record<PestanaConsultaWhatsapp, number>
+  // Bancos con columna en la tabla
+  bancos?: BancoValidador[]
 }
 
 export interface IntegranteWhatsapp {
@@ -53,6 +58,11 @@ export interface GrupoWhatsapp {
   nombre: string
   jid?: string
   activo?: boolean
+  // consulta: sus integrantes consultan. validador: el asesor de un banco responde los reenvíos
+  tipo?: 'consulta' | 'validador'
+  banco?: string | null
+  // Solo grupos de consulta: las cédulas que califican se reenvían a los bancos
+  reenviar_a_bancos?: boolean
   integrantes?: IntegranteWhatsapp[]
 }
 

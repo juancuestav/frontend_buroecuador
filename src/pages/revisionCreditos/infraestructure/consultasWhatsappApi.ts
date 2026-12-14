@@ -1,6 +1,7 @@
 import { endpoints } from 'config/api'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
 import { datos } from 'shared/http/infraestructure/datosRespuesta'
+import { BancoValidador } from 'shared/validacionesBanco/validacionesBanco'
 import {
   GrupoWhatsapp,
   GrupoWhatsappDisponible,
@@ -19,7 +20,7 @@ export const consultasWhatsappApi = {
     datos<ListadoConsultasWhatsapp>(axios.get(base(), { params: filtros })),
   /** Grupos con sus integrantes (solo nombres sin permiso para administrar) */
   grupos: () =>
-    datos<{ grupos: GrupoWhatsapp[]; administra: boolean }>(axios.get(`${base()}/grupos`)),
+    datos<{ grupos: GrupoWhatsapp[]; administra: boolean; bancos?: BancoValidador[] }>(axios.get(`${base()}/grupos`)),
   /** Grupos de WhatsApp del número, para elegir el identificador de un grupo nuevo */
   gruposWhatsapp: (actualizar = false) =>
     datos<{ grupos: GrupoWhatsappDisponible[]; incompleto: boolean; renombrados?: number }>(

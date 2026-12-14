@@ -15,6 +15,10 @@ export class RevisionCreditoHistorial extends EntidadAuditable {
   equifax: string | null
   asesor: string | null
   pertenece_a: string | null
+  // Validador en bancos: respuestas del asesor de cada banco, una por línea ("Pendiente" o
+  // "Sin respuesta" si no respondió); null si no se reenvió
+  banco_pichincha: string | null
+  banco_guayaquil: string | null
 
   constructor() {
     super()
@@ -27,5 +31,7 @@ export class RevisionCreditoHistorial extends EntidadAuditable {
     this.equifax = null
     this.asesor = null
     this.pertenece_a = null
+    this.banco_pichincha = null
+    this.banco_guayaquil = null
   }
 }

@@ -81,6 +81,12 @@
           <div class="text-caption text-grey-7">{{ row.numero }}</div>
         </q-td>
       </template>
+      <!-- Validador en bancos: respuesta de cada banco a la cédula -->
+      <template v-for="b in bancos" :key="b.clave" #[`body-cell-banco_${b.clave}`]="{ row }">
+        <q-td>
+          <celda-banco :celda="row.bancos?.[b.clave]" @ver="verBancos(row.identificacion)" />
+        </q-td>
+      </template>
       <template #body-cell-acciones="{ row }">
         <q-td auto-width>
           <q-btn
@@ -99,6 +105,7 @@
     </q-table>
 
     <dialogo-grupos-whatsapp v-model="dialogoGrupos" @guardado="cargarGrupos" />
+    <dialogo-historial-banco v-model="dialogoBancos" :identificacion="cedulaBancos" />
   </div>
 </template>
 
@@ -120,6 +127,9 @@ import {
 } from '../../../domain/ConsultaWhatsapp'
 import { consultasWhatsappApi } from '../../../infraestructure/consultasWhatsappApi'
 import DialogoGruposWhatsapp from './DialogoGruposWhatsapp.vue'
+import CeldaBanco from 'components/validacionesBanco/CeldaBanco.vue'
+import DialogoHistorialBanco from 'components/validacionesBanco/DialogoHistorialBanco.vue'
+import { BancoValidador } from 'shared/validacionesBanco/validacionesBanco'
 
 const emit = defineEmits<{ (e: 'ver-revision', id: number): void }>()
 
@@ -142,7 +152,17 @@ const grupos = ref<GrupoWhatsapp[]>([])
 const administra = ref(false)
 const dialogoGrupos = ref(false)
 
-const columnas: QTableColumn<ConsultaWhatsapp>[] = [
+// Validador en bancos: una columna por banco (los configura el backend)
+const bancos = ref<BancoValidador[]>([])
+const dialogoBancos = ref(false)
+const cedulaBancos = ref<string | null>(null)
+
+function verBancos(identificacion: string) {
+  cedulaBancos.value = identificacion
+  dialogoBancos.value = true
+}
+
+const columnasBase: QTableColumn<ConsultaWhatsapp>[] = [
   { name: 'created_at', field: 'created_at', label: 'Fecha', align: 'left' },
   { name: 'grupo', field: 'grupo', label: 'Grupo', align: 'left' },
   { name: 'integrante', field: 'integrante', label: 'Consultó', align: 'left' },
@@ -150,8 +170,18 @@ const columnas: QTableColumn<ConsultaWhatsapp>[] = [
   { name: 'nombres', field: (f) => f.nombres ?? '—', label: 'Nombres', align: 'left' },
   { name: 'resultado', field: 'resultado', label: 'Resultado', align: 'left' },
   { name: 'score', field: (f) => f.score ?? '—', label: 'Score', align: 'right' },
-  { name: 'acciones', field: 'id', label: '', align: 'right' },
 ]
+
+const columnas = computed<QTableColumn<ConsultaWhatsapp>[]>(() => [
+  ...columnasBase,
+  ...bancos.value.map((b): QTableColumn<ConsultaWhatsapp> => ({
+    name: `banco_${b.clave}`,
+    field: (f) => f.bancos?.[b.clave]?.texto ?? '',
+    label: b.columna,
+    align: 'left',
+  })),
+  { name: 'acciones', field: 'id', label: '', align: 'right' },
+])
 
 /** Pestañas sobre la tabla, con los colores del dashboard */
 const pestanas = computed<OpcionPestana[]>(() => {
@@ -191,6 +221,7 @@ async function cargar(pagina = paginacion.value.page) {
     })
     filas.value = respuesta.results
     conteos.value = respuesta.conteos
+    bancos.value = respuesta.bancos ?? []
     paginacion.value = {
       page: respuesta.meta.current_page,
       rowsPerPage: respuesta.meta.per_page,
