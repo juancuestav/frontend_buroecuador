@@ -1,8 +1,9 @@
 <template>
   <!-- Grupos de WhatsApp que consultan el motor de crédito y sus integrantes.
-       Lista a la izquierda y detalle a la derecha, con tres modos claros:
-       ver un grupo, editarlo o crear uno nuevo. Solo los integrantes dados de
-       alta y no bloqueados pueden consultar. -->
+       Lista a la izquierda y detalle a la derecha: ver un grupo o registrar
+       uno nuevo. Los grupos y sus integrantes salen de WhatsApp (nombre,
+       identificador y participantes reales): aquí solo se eligen, se activan o
+       desactivan y se bloquea a quien no debe consultar. -->
   <q-dialog :model-value="modelValue" :transition-duration="200" @update:model-value="emit('update:modelValue', $event)" @show="alMostrar">
     <q-card class="dialogo-solido dialogo-grupos column no-wrap">
       <q-card-section class="row items-center q-py-sm encabezado">
@@ -74,90 +75,60 @@
           <q-form v-else-if="modo === 'nuevo' && grupo" @submit.prevent="crearGrupo">
             <div class="text-h6">Nuevo grupo</div>
             <p class="text-grey-7 q-mb-md">
-              Elija el grupo de WhatsApp y el nombre con el que se verá en Buró.
-              Después podrá agregar a sus integrantes.
+              Elija el grupo de WhatsApp: se registra con el nombre que tiene en
+              WhatsApp. Después podrá agregar a sus integrantes.
             </p>
 
             <label class="q-mb-sm block">Grupo de WhatsApp</label>
-            <template v-if="!manual">
-              <q-select
-                :model-value="grupo.jid || null"
-                :options="opcionesWhatsapp"
-                option-value="jid"
-                :option-label="etiquetaGrupoWhatsapp"
-                option-disable="registrado"
-                :loading="cargandoWhatsapp"
-                :placeholder="grupo.jid ? undefined : 'Buscar por nombre del grupo'"
-                :hint="grupo.jid ? `Identificador: ${grupo.jid}` : 'Grupos en los que está el número que responde las consultas.'"
-                use-input
-                input-debounce="0"
-                emit-value
-                map-options
-                clearable
-                dense
-                outlined
-                @filter="filtrarGruposWhatsapp"
-                @update:model-value="elegirGrupoWhatsapp"
-              >
-                <template #option="{ itemProps, opt }">
-                  <q-item v-bind="itemProps">
-                    <q-item-section avatar>
-                      <q-icon name="bi-people" :color="opt.registrado ? 'grey-6' : 'positive'" />
-                    </q-item-section>
-                    <q-item-section>
-                      <q-item-label>{{ etiquetaGrupoWhatsapp(opt) }}</q-item-label>
-                      <q-item-label caption>
-                        {{ opt.participantes != null ? `${opt.participantes} participantes` : opt.jid }}
-                      </q-item-label>
-                    </q-item-section>
-                    <q-item-section v-if="opt.registrado" side>
-                      <q-badge color="grey-6" :label="`Ya registrado: ${opt.nombre_registrado}`" />
-                    </q-item-section>
-                  </q-item>
-                </template>
-                <template #no-option>
-                  <q-item>
-                    <q-item-section class="text-grey-7">
-                      {{ cargandoWhatsapp ? 'Cargando grupos…' : 'No hay grupos con ese nombre.' }}
-                    </q-item-section>
-                  </q-item>
-                </template>
-                <template #after>
-                  <q-btn icon="bi-arrow-clockwise" flat round dense :disable="cargandoWhatsapp" @click="cargarGruposWhatsapp(true)">
-                    <q-tooltip class="bg-dark">Actualizar la lista de grupos</q-tooltip>
-                  </q-btn>
-                </template>
-              </q-select>
-              <q-btn
-                class="q-mt-xs q-px-none"
-                label="¿No aparece? Ingresar el identificador manualmente"
-                size="sm"
-                color="primary"
-                no-caps
-                flat
-                dense
-                @click="manual = true"
-              />
-            </template>
-            <template v-else>
-              <q-input
-                v-model="grupo.jid"
-                placeholder="120363000000000000@g.us"
-                hint="Identificador de WhatsApp del grupo, termina en @g.us."
-                dense
-                outlined
-              >
-                <template #after>
-                  <q-btn icon="bi-list-ul" flat round dense @click="manual = false">
-                    <q-tooltip class="bg-dark">Elegir de la lista de grupos</q-tooltip>
-                  </q-btn>
-                </template>
-              </q-input>
-            </template>
+            <q-select
+              :model-value="grupo.jid || null"
+              :options="opcionesWhatsapp"
+              option-value="jid"
+              :option-label="etiquetaGrupoWhatsapp"
+              option-disable="registrado"
+              :loading="cargandoWhatsapp"
+              :placeholder="grupo.jid ? undefined : 'Buscar por nombre del grupo'"
+              :hint="grupo.jid ? `Identificador: ${grupo.jid}` : 'Grupos en los que está el número que responde las consultas.'"
+              use-input
+              input-debounce="0"
+              emit-value
+              map-options
+              clearable
+              dense
+              outlined
+              @filter="filtrarGruposWhatsapp"
+              @update:model-value="elegirGrupoWhatsapp"
+            >
+              <template #option="{ itemProps, opt }">
+                <q-item v-bind="itemProps">
+                  <q-item-section avatar>
+                    <q-icon name="bi-people" :color="opt.registrado ? 'grey-6' : 'positive'" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>{{ etiquetaGrupoWhatsapp(opt) }}</q-item-label>
+                    <q-item-label caption>
+                      {{ opt.participantes != null ? `${opt.participantes} participantes` : opt.jid }}
+                    </q-item-label>
+                  </q-item-section>
+                  <q-item-section v-if="opt.registrado" side>
+                    <q-badge color="grey-6" :label="`Ya registrado: ${opt.nombre_registrado}`" />
+                  </q-item-section>
+                </q-item>
+              </template>
+              <template #no-option>
+                <q-item>
+                  <q-item-section class="text-grey-7">
+                    {{ cargandoWhatsapp ? 'Cargando grupos…' : 'No hay grupos con ese nombre.' }}
+                  </q-item-section>
+                </q-item>
+              </template>
+              <template #after>
+                <q-btn icon="bi-arrow-clockwise" flat round dense :disable="cargandoWhatsapp" @click="cargarGruposWhatsapp(true)">
+                  <q-tooltip class="bg-dark">Actualizar la lista de grupos</q-tooltip>
+                </q-btn>
+              </template>
+            </q-select>
             <div v-if="avisoWhatsapp" class="text-caption text-orange-9 q-mt-xs">{{ avisoWhatsapp }}</div>
-
-            <label class="q-mb-sm q-mt-md block">Nombre en Buró</label>
-            <q-input v-model="grupo.nombre" placeholder="Por ejemplo: Consultas internas" dense outlined />
 
             <q-toggle v-model="grupo.activo" class="q-mt-md" label="Activo: el número responde las consultas de este grupo" />
 
@@ -168,7 +139,7 @@
                 color="primary"
                 icon="bi-check-lg"
                 label="Crear grupo"
-                :disable="!grupo.jid || !grupo.nombre?.trim()"
+                :disable="!grupo.jid"
                 :loading="guardando"
                 no-caps
                 unelevated
@@ -178,8 +149,9 @@
 
           <!-- Grupo seleccionado -->
           <template v-else-if="grupo?.id">
-            <!-- Datos del grupo: lectura, o edición explícita -->
-            <div v-if="!editandoGrupo" class="row items-start no-wrap">
+            <!-- Datos del grupo: nombre e identificador vienen de WhatsApp; aquí
+                 solo se activa o desactiva -->
+            <div class="row items-start no-wrap">
               <div class="col">
                 <div class="row items-center q-gutter-x-sm">
                   <div class="text-h6 ellipsis">{{ grupo.nombre }}</div>
@@ -195,30 +167,14 @@
                   Inactivo: el número no responde las consultas de este grupo.
                 </div>
               </div>
-              <q-btn icon="bi-pencil" label="Editar grupo" color="primary" no-caps flat @click="editarGrupo" />
+              <q-toggle
+                :model-value="!!grupo.activo"
+                :disable="guardando"
+                label="Activo"
+                left-label
+                @update:model-value="cambiarActivo"
+              />
             </div>
-
-            <q-form v-else ref="formularioGrupo" class="bloque-edicion q-pa-md aparecer-una-vez" @submit.prevent="guardarCambiosGrupo">
-              <div class="text-subtitle1 text-bold q-mb-sm">Editar grupo</div>
-              <label class="q-mb-sm block">Nombre en Buró</label>
-              <q-input v-model="edicionGrupo.nombre" dense outlined />
-              <q-toggle v-model="edicionGrupo.activo" class="q-mt-sm" label="Activo: el número responde las consultas de este grupo" />
-              <div class="text-caption text-grey-7 q-mt-xs">
-                Grupo de WhatsApp: {{ grupo.jid }} (no se puede cambiar; para otro grupo, cree uno nuevo).
-              </div>
-              <div class="row justify-end q-gutter-sm q-mt-md">
-                <q-btn label="Cancelar" no-caps flat @click="editandoGrupo = false" />
-                <q-btn
-                  type="submit"
-                  color="primary"
-                  label="Guardar cambios"
-                  :disable="!grupoModificado || !edicionGrupo.nombre.trim()"
-                  :loading="guardando"
-                  no-caps
-                  unelevated
-                />
-              </div>
-            </q-form>
 
             <q-separator class="q-my-md" />
 
@@ -229,19 +185,18 @@
                 <span class="text-grey-7 text-weight-regular">({{ grupo.integrantes?.length ?? 0 }})</span>
               </div>
               <q-space />
-              <div class="row q-gutter-sm">
-                <q-btn
-                  color="primary"
-                  icon="bi-whatsapp"
-                  label="Agregar desde el grupo"
-                  no-caps
-                  :outline="!sinIntegrantes"
-                  :unelevated="sinIntegrantes"
-                  :disable="desdeGrupo"
-                  @click="abrirDesdeGrupo"
-                />
-                <q-btn color="primary" icon="bi-person-plus" label="Agregar uno" no-caps outline @click="editarIntegrante(null)" />
-              </div>
+              <!-- Los integrantes salen de los participantes reales del grupo de
+                   WhatsApp: no se dan de alta escribiendo un número a mano -->
+              <q-btn
+                color="primary"
+                icon="bi-whatsapp"
+                label="Agregar desde el grupo"
+                no-caps
+                :outline="!sinIntegrantes"
+                :unelevated="sinIntegrantes"
+                :disable="desdeGrupo"
+                @click="abrirDesdeGrupo"
+              />
             </div>
 
             <q-banner v-if="sinIntegrantes && !desdeGrupo && !integrante" dense rounded class="bg-orange-1 text-orange-10 q-mb-md">
@@ -261,11 +216,11 @@
               />
             </transition>
 
-            <!-- Alta o edición de un integrante -->
+            <!-- Edición de un integrante (nombre, usuario de Buró y bloqueo) -->
             <transition name="aparecer" @after-enter="enfocar">
               <q-form v-if="integrante" class="bloque-edicion q-pa-md q-mb-md" @submit.prevent="guardarIntegrante">
                 <div class="text-subtitle1 text-bold q-mb-sm">
-                  {{ integrante.id ? `Editar integrante: ${nombreOriginalIntegrante}` : 'Nuevo integrante' }}
+                  Editar integrante: {{ nombreOriginalIntegrante }}
                 </div>
                 <div class="row q-col-gutter-sm">
                   <div class="col-12 col-sm-6">
@@ -278,8 +233,8 @@
                       v-model="integrante.numero"
                       placeholder="0991234567 o 593991234567"
                       inputmode="tel"
-                      :readonly="!!integrante.id"
-                      :hint="integrante.id ? 'El número no se cambia: si cambió de número, agréguelo como nuevo integrante.' : undefined"
+                      readonly
+                      hint="El número viene del grupo de WhatsApp: si cambió de número, agréguelo desde el grupo."
                       dense
                       outlined
                     />
@@ -307,7 +262,7 @@
                       outlined
                     />
                   </div>
-                  <div v-if="integrante.id" class="col-12 col-sm-6">
+                  <div class="col-12 col-sm-6">
                     <q-toggle
                       v-model="integrante.bloqueado"
                       label="Bloqueado: no puede consultar"
@@ -325,8 +280,8 @@
                   <q-btn
                     type="submit"
                     color="primary"
-                    :label="integrante.id ? 'Guardar cambios' : 'Agregar integrante'"
-                    :disable="!integrante.nombre?.trim() || !integrante.numero?.trim()"
+                    label="Guardar cambios"
+                    :disable="!integrante.nombre?.trim()"
                     :loading="guardando"
                     no-caps
                     unelevated
@@ -442,7 +397,6 @@ function seleccionarGrupo(id: number | null) {
   const elegido = grupos.value.find((g) => g.id === id)
   // Copia: lo editado no cambia la lista hasta guardar
   grupo.value = elegido ? { ...elegido } : null
-  editandoGrupo.value = false
   integrante.value = null
   desdeGrupo.value = false
 }
@@ -478,11 +432,8 @@ function copiar(texto: string) {
 function nuevoGrupo() {
   creando.value = true
   grupo.value = { id: null, nombre: '', jid: '', activo: true, integrantes: [] }
-  editandoGrupo.value = false
   integrante.value = null
   desdeGrupo.value = false
-  manual.value = false
-  nombreSugerido = ''
   // Ya se pidió al abrir el diálogo; solo se vuelve a pedir si no llegó
   if (!gruposWhatsapp.value.length && !cargandoWhatsapp.value) cargarGruposWhatsapp()
 }
@@ -509,45 +460,18 @@ async function crearGrupo() {
 }
 
 /*************************************
- * Editar grupo (nombre y estado; el identificador de WhatsApp no cambia)
+ * Activar o desactivar el grupo (nombre e identificador vienen de WhatsApp)
  *************************************/
-const editandoGrupo = ref(false)
-const formularioGrupo = ref<{ $el: Element } | null>(null)
-const edicionGrupo = ref({ nombre: '', activo: true })
-
-const grupoModificado = computed(
-  () =>
-    !!grupo.value &&
-    (edicionGrupo.value.nombre.trim() !== grupo.value.nombre || edicionGrupo.value.activo !== grupo.value.activo)
-)
-
-function editarGrupo() {
-  if (!grupo.value) return
-  integrante.value = null
-  desdeGrupo.value = false
-  edicionGrupo.value = { nombre: grupo.value.nombre, activo: !!grupo.value.activo }
-  editandoGrupo.value = true
-  // Sin animación de alto: se enfoca el nombre en el siguiente cuadro
-  requestAnimationFrame(() => {
-    const el = formularioGrupo.value?.$el as Element | undefined
-    if (el) enfocar(el)
-  })
-}
-
-async function guardarCambiosGrupo() {
+async function cambiarActivo(activo: boolean) {
   if (!grupo.value?.id) return
   guardando.value = true
   try {
-    await consultasWhatsappApi.guardarGrupo({
-      ...grupo.value,
-      nombre: edicionGrupo.value.nombre.trim(),
-      activo: edicionGrupo.value.activo,
-    })
-    notificarCorrecto('Cambios guardados.')
+    await consultasWhatsappApi.guardarGrupo({ ...grupo.value, activo })
+    notificarCorrecto(activo ? 'Grupo activado.' : 'Grupo desactivado: el número ya no responde sus consultas.')
     emit('guardado')
     await cargar(grupo.value.id)
   } catch (error) {
-    notificarError(obtenerMensajeError(error, 'No se pudieron guardar los cambios.'))
+    notificarError(obtenerMensajeError(error, 'No se pudo cambiar el estado del grupo.'))
   } finally {
     guardando.value = false
   }
@@ -560,10 +484,6 @@ const gruposWhatsapp = ref<GrupoWhatsappDisponible[]>([])
 const cargandoWhatsapp = ref(false)
 const avisoWhatsapp = ref<string | null>(null)
 const busqueda = ref('')
-// Escribir el identificador a mano (si el grupo no aparece o la lista no carga)
-const manual = ref(false)
-// Nombre que se copió del grupo elegido: si no se editó, cambia con la elección
-let nombreSugerido = ''
 
 const opcionesWhatsapp = computed(() => {
   const texto = busqueda.value.trim().toLowerCase()
@@ -582,13 +502,14 @@ async function cargarGruposWhatsapp(actualizar = false) {
   try {
     const respuesta = await consultasWhatsappApi.gruposWhatsapp(actualizar)
     gruposWhatsapp.value = respuesta.grupos
+    // Algún grupo registrado cambió de nombre en WhatsApp: la lista lo muestra ya
+    if (respuesta.renombrados) await cargar()
     if (respuesta.incompleto) {
       avisoWhatsapp.value = 'La lista puede estar incompleta. Actualícela en unos minutos.'
     }
   } catch (error) {
     gruposWhatsapp.value = []
     avisoWhatsapp.value = obtenerMensajeError(error, 'No se pudo obtener la lista de grupos de WhatsApp.')
-    manual.value = true
   } finally {
     cargandoWhatsapp.value = false
   }
@@ -602,11 +523,8 @@ function elegirGrupoWhatsapp(jid: string | null) {
   if (!grupo.value) return
   const elegido = gruposWhatsapp.value.find((g) => g.jid === jid)
   grupo.value.jid = elegido?.jid ?? ''
-  // El nombre sugerido es el del grupo en WhatsApp, sin pisar uno escrito a mano
-  if (!grupo.value.nombre || grupo.value.nombre === nombreSugerido) {
-    nombreSugerido = elegido?.nombre ?? ''
-    grupo.value.nombre = nombreSugerido
-  }
+  // Se registra con el nombre que tiene en WhatsApp
+  grupo.value.nombre = elegido ? etiquetaGrupoWhatsapp(elegido) : ''
 }
 
 /*************************************
@@ -618,7 +536,6 @@ const desdeGrupo = ref(false)
 
 function abrirDesdeGrupo() {
   integrante.value = null
-  editandoGrupo.value = false
   desdeGrupo.value = true
 }
 
@@ -627,22 +544,18 @@ async function alAgregarDesdeGrupo() {
   if (grupo.value?.id) await cargar(grupo.value.id)
 }
 
-function editarIntegrante(fila: IntegranteWhatsapp | null) {
+function editarIntegrante(fila: IntegranteWhatsapp) {
   desdeGrupo.value = false
-  editandoGrupo.value = false
-  nombreOriginalIntegrante.value = fila?.nombre ?? ''
-  integrante.value = fila
-    ? { ...fila }
-    : { id: null, nombre: '', numero: '', user_id: null, bloqueado: false, motivo_bloqueo: null }
+  nombreOriginalIntegrante.value = fila.nombre
+  integrante.value = { ...fila }
 }
 
 async function guardarIntegrante() {
-  if (!grupo.value?.id || !integrante.value) return
+  if (!grupo.value?.id || !integrante.value?.id) return
   guardando.value = true
   try {
-    const nuevo = !integrante.value.id
     await consultasWhatsappApi.guardarIntegrante(grupo.value.id, integrante.value)
-    notificarCorrecto(nuevo ? 'Integrante agregado.' : 'Cambios guardados.')
+    notificarCorrecto('Cambios guardados.')
     await cargar(grupo.value.id)
   } catch (error) {
     notificarError(obtenerMensajeError(error, 'No se pudo guardar el integrante.'))
@@ -690,13 +603,7 @@ async function guardarIntegrante() {
    (los resuelve la tarjeta gráfica). Animar la altura recalculaba en cada cuadro
    la posición de la tabla de integrantes y se cortaba en equipos lentos. Al
    cerrar se quitan sin animación, para no recalcular dos veces. */
-.aparecer-enter-active,
-.aparecer-una-vez {
-  animation: aparecer 0.15s ease-out;
-}
-
 .aparecer-enter-active {
-  animation: none;
   transition: opacity 0.15s ease-out, transform 0.15s ease-out;
 }
 
@@ -705,18 +612,9 @@ async function guardarIntegrante() {
   transform: translateY(-6px);
 }
 
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .aparecer-enter-active,
-  .aparecer-una-vez {
+  .aparecer-enter-active {
     transition: none;
-    animation: none;
   }
 }
 

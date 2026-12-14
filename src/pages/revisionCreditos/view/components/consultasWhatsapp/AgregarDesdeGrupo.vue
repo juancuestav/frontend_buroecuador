@@ -71,8 +71,8 @@
       </template>
 
       <div v-if="sinNumero" class="text-caption text-grey-7 q-mt-sm">
-        {{ sinNumero }} participante(s) sin número visible en WhatsApp: agréguelos con
-        "Agregar integrante".
+        {{ sinNumero === 1 ? '1 participante no muestra' : `${sinNumero} participantes no muestran` }}
+        su número en WhatsApp y no se {{ sinNumero === 1 ? 'puede' : 'pueden' }} agregar.
       </div>
     </template>
 

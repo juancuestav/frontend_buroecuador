@@ -22,7 +22,7 @@ export const consultasWhatsappApi = {
     datos<{ grupos: GrupoWhatsapp[]; administra: boolean }>(axios.get(`${base()}/grupos`)),
   /** Grupos de WhatsApp del número, para elegir el identificador de un grupo nuevo */
   gruposWhatsapp: (actualizar = false) =>
-    datos<{ grupos: GrupoWhatsappDisponible[]; incompleto: boolean }>(
+    datos<{ grupos: GrupoWhatsappDisponible[]; incompleto: boolean; renombrados?: number }>(
       axios.get(`${base()}/grupos-whatsapp`, { params: actualizar ? { actualizar: 1 } : {} })
     ),
   guardarGrupo: (grupo: GrupoWhatsapp) =>
