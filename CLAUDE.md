@@ -81,7 +81,7 @@ Pusher (`stores/notificationRealtime.ts`, eventos en `src/pusherEvents/`) para n
 
 ### Comunicación con el backend (`../backend_buro`)
 
-El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su propio `CLAUDE.md`; leerlo cuando un cambio requiera tocar endpoints, permisos o respuestas.
+El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su propio `CLAUDE.md`; leerlo cuando un cambio requiera tocar endpoints, permisos o respuestas. Panorama de cómo se conectan Solicitud de crédito, Buró, n8n, Evolution (WhatsApp) y RabbitMQ: `../backend_buro/docs/arquitectura.md`.
 
 - **Entorno local:** `API_URL` en `.env.development` apunta a `http://localhost:8000` (backend con `docker compose up -d`).
 - **Mapeo de URLs:** `Endpoint('x')` → `/api/x` (`routes/api.php`, `auth:sanctum`); `Endpoint('public/x')` → `/api/public/x` (`routes/api_publica.php`, sin auth: login, registro, catálogos); `Endpoint('x', false)` → `/x` (rutas de Fortify/Sanctum como `api/user`, `logout`, `user/password`).
