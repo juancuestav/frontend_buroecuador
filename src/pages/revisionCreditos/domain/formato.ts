@@ -53,8 +53,15 @@ export function formatearMesAnio(fecha: string | null | undefined): string {
   return nombre && anio ? `${nombre} de ${anio}` : fecha
 }
 
-export function textoAnios(anios: number | null | undefined): string {
+/** Antigüedad en años; si es menor a un año y se conocen los meses, en meses */
+export function textoAnios(
+  anios: number | null | undefined,
+  meses?: number | null
+): string {
   if (anios === null || anios === undefined) return '—'
+  if (anios === 0 && meses !== null && meses !== undefined) {
+    return `${meses} ${meses === 1 ? 'mes' : 'meses'}`
+  }
   return `${anios} ${anios === 1 ? 'año' : 'años'}`
 }
 

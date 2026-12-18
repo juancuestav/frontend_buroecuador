@@ -176,6 +176,7 @@
           }"
           >{{ props.row[props.col.name] }}</span
         >
+        <etiqueta-columna :columna="props.col" :fila="props.row" />
       </q-td>
     </template>
 
@@ -999,6 +1000,7 @@
                   "
                   >{{ col.value }}</span
                 >
+                <etiqueta-columna :columna="col" :fila="props.row" />
               </q-item-label>
             </q-item-section>
           </q-item>

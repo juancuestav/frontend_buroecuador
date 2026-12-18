@@ -4,6 +4,12 @@ export type tipos = 'text' | 'number' | 'textarea' | 'select' | 'boolean' | 'dat
 type align = 'left' | 'center' | 'right'
 type operadores = '<' | '<=' | '>' | '>=' | 'start' | 'end' | 'like' | '!=' | '='
 
+// Etiqueta de color junto al valor de una celda (p. ej. "Modificadas")
+export interface EtiquetaColumna {
+  texto: string
+  color: string
+}
+
 export interface ColumnConfig<T> {
   id?: number
   name: keyof T
@@ -15,6 +21,8 @@ export interface ColumnConfig<T> {
   // Clases CSS por celda de esta columna, según el QTable nativo de Quasar
   // (prop `classes` de cada columna, no existe un equivalente a nivel de fila).
   classes?: string | ((row: any) => string)
+  // Etiqueta opcional por fila, junto al valor (solo en EssentialTablePagination)
+  etiqueta?: (row: any) => EtiquetaColumna | null
   sortable?: boolean
   visible?: boolean
   print?: boolean

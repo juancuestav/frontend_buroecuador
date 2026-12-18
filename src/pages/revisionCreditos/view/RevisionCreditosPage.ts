@@ -1,5 +1,5 @@
 // Dependencias
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, reactive, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { endpoints } from 'config/api'
 import { useAuthenticationStore } from 'stores/authentication'
@@ -26,6 +26,17 @@ import { RevisionCreditoHistorial } from '../domain/RevisionCreditoHistorial'
 import { RevisionCredito } from '../domain/RevisionCredito'
 import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { COLORES_RESULTADO, EstadoResultado } from '../domain/ResumenRevisiones'
+import {
+  COLOR_MODIFICADAS,
+  OPCIONES_EDAD,
+  OPCIONES_MESES_IESS,
+  OPCIONES_MESES_RUC,
+  OPCIONES_SCORE,
+  PARAMETROS_PREDETERMINADOS,
+  ParametrosRevision,
+  sonPredeterminados,
+  textoMeses,
+} from '../domain/ParametrosRevision'
 
 export default defineComponent({
   components: {
@@ -82,6 +93,22 @@ export default defineComponent({
 
     const cedula = ref<string | null>('')
     const forzarEquifax = ref(false)
+
+    // Parámetros de validación editados para la próxima consulta
+    const editarParametros = ref(false)
+    const parametros = reactive<ParametrosRevision>({ ...PARAMETROS_PREDETERMINADOS })
+    const parametrosPredeterminados = computed(() => sonPredeterminados(parametros))
+    const opcionesEdadMinima = computed(() =>
+      OPCIONES_EDAD.filter((edad) => edad <= parametros.edad_maxima)
+    )
+    const opcionesEdadMaxima = computed(() =>
+      OPCIONES_EDAD.filter((edad) => edad >= parametros.edad_minima)
+    )
+    const claseParametro = (clave: keyof ParametrosRevision) =>
+      parametros[clave] !== PARAMETROS_PREDETERMINADOS[clave] ? 'parametro-modificado' : ''
+    function restablecerParametros() {
+      Object.assign(parametros, PARAMETROS_PREDETERMINADOS)
+    }
     const revision = ref<RevisionCredito | null>(null)
     const procesando = ref(false)
     const dialogoDetenida = ref(false)
@@ -123,6 +150,14 @@ export default defineComponent({
         return
       }
 
+      // Con los valores predeterminados es una consulta normal (sin copia)
+      const conParametros = editarParametros.value && !parametrosPredeterminados.value
+      if (editarParametros.value && !conParametros) {
+        notificarInformacion(
+          'Los parámetros son los predeterminados: se hará una consulta normal.'
+        )
+      }
+
       // Sin la revisión anterior en pantalla: mientras se consulta, o si la
       // nueva consulta falla, se veía la cédula nueva con datos del cliente
       // anterior
@@ -134,6 +169,7 @@ export default defineComponent({
             identificacion: cedula.value,
             forzar_equifax: forzarEquifax.value,
             asesor_id: asesorId.value,
+            parametros: conParametros ? { ...parametros } : undefined,
           })
         )
         forzarEquifax.value = false
@@ -183,6 +219,8 @@ export default defineComponent({
       if (procesando.value) return
       cedula.value = ''
       forzarEquifax.value = false
+      editarParametros.value = false
+      restablecerParametros()
       asesorId.value = usuarioActual.id
       limpiarResultado()
     }
@@ -245,6 +283,8 @@ export default defineComponent({
         { valor: 'no_califica', etiqueta: 'No califica', color: colores.no_califica, icono: 'bi-x-circle' },
         { valor: 'no_elegible', etiqueta: 'No elegible', color: colores.no_elegible, icono: 'bi-slash-circle' },
         { valor: 'pendiente_equifax', etiqueta: 'Pendiente Equifax', color: colores.pendiente_equifax, icono: 'bi-cloud-slash' },
+        // Copias evaluadas con parámetros modificados
+        { valor: 'modificadas', etiqueta: 'Modificadas', color: COLOR_MODIFICADAS, icono: 'bi-sliders' },
       ].map((p) => ({ ...p, total: conteos.value[p.valor] ?? null }))
     })
 
@@ -332,6 +372,18 @@ export default defineComponent({
       configuracionColumnasRevisionesCredito,
       cedula,
       forzarEquifax,
+      editarParametros,
+      parametros,
+      parametrosPredeterminados,
+      opcionesEdadMinima,
+      opcionesEdadMaxima,
+      claseParametro,
+      restablecerParametros,
+      textoMeses,
+      PREDETERMINADOS: PARAMETROS_PREDETERMINADOS,
+      OPCIONES_MESES_IESS,
+      OPCIONES_MESES_RUC,
+      OPCIONES_SCORE,
       revision,
       procesando,
       dialogoDetenida,

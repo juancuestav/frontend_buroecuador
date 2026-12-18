@@ -1,5 +1,6 @@
 import { ColumnConfig } from 'components/tables/domain/ColumnConfig'
 import { RevisionCreditoHistorial } from './RevisionCreditoHistorial'
+import { COLOR_MODIFICADAS } from './ParametrosRevision'
 
 // Validador en bancos: sin respuesta del asesor, en gris; con respuestas, todas (una por línea) tal cual
 const claseBanco = (valor: string | null) =>
@@ -39,6 +40,9 @@ export const configuracionColumnasRevisionesCredito: ColumnConfig<RevisionCredit
       align: 'left',
       classes: (fila: RevisionCreditoHistorial) =>
         CLASES_RESULTADO[fila.resultado ?? ''] ?? '',
+      // Consulta evaluada con parámetros de validación editados
+      etiqueta: (fila: RevisionCreditoHistorial) =>
+        fila.modificada ? { texto: 'Modificadas', color: COLOR_MODIFICADAS } : null,
     },
     {
       name: 'score',

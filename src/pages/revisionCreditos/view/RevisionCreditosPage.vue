@@ -101,7 +101,7 @@
     <template #formulario>
       <q-form class="no-imprimir" @submit.prevent="revisar">
         <div class="row q-col-gutter-sm q-pt-md">
-          <div class="col-12 col-md-5">
+          <div class="col-12 col-md-6 col-lg-4">
             <label class="q-mb-sm block">Identificación del cliente</label>
             <q-input
               v-model="cedula"
@@ -148,7 +148,27 @@
             </q-input>
           </div>
 
-          <div class="col-12 col-sm-6 col-md-3">
+          <!-- Parámetros de validación solo para esta consulta -->
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3">
+            <label class="q-mb-sm block">Parámetros</label>
+            <div class="row items-center no-wrap campo-equifax">
+              <q-checkbox
+                v-model="editarParametros"
+                label="Editar parámetros de validación"
+                :disable="procesando"
+                dense
+              />
+              <q-icon name="bi-info-circle" size="16px" class="q-ml-sm">
+                <q-tooltip class="bg-dark">
+                  Revisa con otros valores de edad, antigüedad y score. Se
+                  guarda la consulta normal y una copia "Modificadas" en el
+                  historial.
+                </q-tooltip>
+              </q-icon>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-6 col-lg-2">
             <label class="q-mb-sm block">Equifax</label>
             <div class="row items-center no-wrap campo-equifax">
               <q-checkbox
@@ -166,7 +186,7 @@
           </div>
 
           <!-- Asesor al que pertenece la revisión; solo con permiso se elige otro -->
-          <div class="col-12 col-sm-6 col-md-4">
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3">
             <label class="q-mb-sm block">Pertenece a</label>
             <q-select
               v-model="asesorId"
@@ -182,6 +202,123 @@
             />
           </div>
         </div>
+
+        <!-- Valores de cada validación para esta consulta -->
+        <q-slide-transition>
+          <div v-if="editarParametros" class="panel-parametros q-mt-md">
+            <div class="row items-center q-mb-xs">
+              <div class="col text-bold">
+                <q-icon name="bi-sliders" class="q-mr-sm" />Parámetros de
+                validación de esta consulta
+              </div>
+              <q-btn
+                flat
+                dense
+                no-caps
+                color="primary"
+                icon="bi-arrow-counterclockwise"
+                label="Restablecer"
+                :disable="procesando || parametrosPredeterminados"
+                @click="restablecerParametros"
+              />
+            </div>
+            <div class="text-caption text-grey-7 q-mb-md">
+              En el historial quedan dos registros: uno con los parámetros
+              predeterminados y una copia "Modificadas" con estos valores.
+            </div>
+
+            <div class="row q-col-gutter-md">
+              <div class="col-12 col-sm-6 col-lg-3">
+                <label class="q-mb-sm block">1. Edad (años)</label>
+                <div class="row q-col-gutter-sm">
+                  <div class="col-6">
+                    <q-select
+                      v-model="parametros.edad_minima"
+                      :options="opcionesEdadMinima"
+                      prefix="Mín."
+                      :class="claseParametro('edad_minima')"
+                      popup-content-class="opciones-amplias"
+                      :disable="procesando"
+                      outlined
+                      dense
+                    />
+                  </div>
+                  <div class="col-6">
+                    <q-select
+                      v-model="parametros.edad_maxima"
+                      :options="opcionesEdadMaxima"
+                      prefix="Máx."
+                      :class="claseParametro('edad_maxima')"
+                      popup-content-class="opciones-amplias"
+                      :disable="procesando"
+                      outlined
+                      dense
+                    />
+                  </div>
+                </div>
+                <div class="text-caption text-grey-7 q-mt-xs">
+                  Predeterminado: {{ PREDETERMINADOS.edad_minima }} a
+                  {{ PREDETERMINADOS.edad_maxima }} años
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6 col-lg-3">
+                <label class="q-mb-sm block">2. Antigüedad en el IESS</label>
+                <q-select
+                  v-model="parametros.meses_iess"
+                  :options="OPCIONES_MESES_IESS"
+                  :class="claseParametro('meses_iess')"
+                  popup-content-class="opciones-amplias"
+                  :disable="procesando"
+                  emit-value
+                  map-options
+                  outlined
+                  dense
+                />
+                <div class="text-caption text-grey-7 q-mt-xs">
+                  Predeterminado: mínimo
+                  {{ textoMeses(PREDETERMINADOS.meses_iess) }}
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6 col-lg-3">
+                <label class="q-mb-sm block">3. Antigüedad del RUC</label>
+                <q-select
+                  v-model="parametros.meses_ruc"
+                  :options="OPCIONES_MESES_RUC"
+                  :class="claseParametro('meses_ruc')"
+                  popup-content-class="opciones-amplias"
+                  :disable="procesando"
+                  emit-value
+                  map-options
+                  outlined
+                  dense
+                />
+                <div class="text-caption text-grey-7 q-mt-xs">
+                  Predeterminado: mínimo
+                  {{ textoMeses(PREDETERMINADOS.meses_ruc) }}
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6 col-lg-3">
+                <label class="q-mb-sm block">4. Score Equifax mínimo</label>
+                <q-select
+                  v-model="parametros.score_minimo"
+                  :options="OPCIONES_SCORE"
+                  :class="claseParametro('score_minimo')"
+                  popup-content-class="opciones-amplias"
+                  :disable="procesando"
+                  outlined
+                  dense
+                />
+                <div class="text-caption text-grey-7 q-mt-xs">
+                  Predeterminado: igual o mayor a
+                  {{ PREDETERMINADOS.score_minimo }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </q-slide-transition>
       </q-form>
 
       <detalle-revision
@@ -218,9 +355,22 @@
 }
 </style>
 
-<style scoped>
+<style scoped lang="scss">
 /* Misma altura que el campo de identificación (q-input dense) */
 .campo-equifax {
   min-height: 40px;
+}
+
+.panel-parametros {
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(#f59e0b, 0.35);
+  background: rgba(#f59e0b, 0.05);
+}
+
+/* Valor distinto del predeterminado: borde amarillo anaranjado */
+.parametro-modificado :deep(.q-field__control::before) {
+  border-color: #f59e0b;
+  border-width: 2px;
 }
 </style>

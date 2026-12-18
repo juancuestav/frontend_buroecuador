@@ -23,6 +23,25 @@
       </div>
     </div>
 
+    <!-- Copia evaluada con parámetros editados: cuáles y el resultado con los predeterminados -->
+    <div
+      v-if="revision.parametros?.modificados"
+      class="callout callout--modificadas row items-start no-wrap q-mb-md"
+    >
+      <q-icon name="bi-sliders" size="20px" class="callout__icono" />
+      <div class="col">
+        <div class="text-bold">Consulta con parámetros modificados</div>
+        <div class="callout__texto">
+          {{ resumenParametros(revision.parametros) }}
+        </div>
+        <div v-if="revision.revision_base" class="callout__texto">
+          Con los parámetros predeterminados (revisión
+          #{{ revision.revision_base.id }}):
+          <b>{{ revision.revision_base.resultado }}</b>
+        </div>
+      </div>
+    </div>
+
     <!-- Datos del cliente (los pasa la página), justo bajo la calificación -->
     <div v-if="$slots['despues-calificacion']" class="q-mb-lg">
       <slot name="despues-calificacion" />
@@ -122,6 +141,7 @@ import {
   RevisionCredito,
 } from '../../domain/RevisionCredito'
 import SeccionRevision from './SeccionRevision.vue'
+import { resumenParametros } from '../../domain/ParametrosRevision'
 
 const props = defineProps<{ revision: RevisionCredito; cargando?: boolean }>()
 const emit = defineEmits<{
@@ -289,6 +309,8 @@ const resultado = computed(() => {
     error: #c62828,
     advertencia: #e65100,
     neutro: #546e7a,
+    // Parámetros modificados (amarillo anaranjado, más oscuro para el texto)
+    modificadas: #b45309,
   );
 
   @each $nombre, $color in $tonos {

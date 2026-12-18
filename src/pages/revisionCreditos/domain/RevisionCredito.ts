@@ -1,4 +1,5 @@
 // Respuesta de GET/POST api/revision-creditos (RevisionCreditoResource del backend)
+import { ParametrosRevision } from './ParametrosRevision'
 
 export type EstadoRevision = 'no_elegible' | 'pendiente_equifax' | 'finalizada'
 export type PasoRevision = 'ed' | 'laboral'
@@ -61,6 +62,8 @@ export interface AfiliacionIess {
   motivo_no_califica: string | null
   // Años al corte (o a la fecha de la revisión si es anterior)
   anios: number | null
+  // Meses completos, para antigüedades menores a un año
+  meses?: number | null
   cumple_antiguedad: boolean
   califica: boolean
 }
@@ -75,6 +78,7 @@ export interface RucCliente {
   fecha_base: string | null
   actividad: string | null
   anios: number | null
+  meses?: number | null
   cumple_antiguedad: boolean
 }
 
@@ -164,6 +168,10 @@ export interface RevisionCredito {
   califica: boolean
   analisis: string | null
   validaciones: Validacion[]
+  // Parámetros con los que se evaluó; modificados = copia "Modificadas"
+  parametros?: ParametrosRevision & { modificados: boolean }
+  // Revisión con los parámetros predeterminados de la que se hizo la copia
+  revision_base?: { id: number; resultado: string } | null
   autorizaciones: Autorizacion[]
   // Asesor que hizo la consulta
   asesor: string | null

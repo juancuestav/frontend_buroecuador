@@ -153,7 +153,7 @@ const tags = computed<Tag[]>(() => {
     )
     if (a.vigente)
       lista.push({
-        texto: `${textoAnios(a.anios)} afiliado`,
+        texto: `${textoAnios(a.anios, a.meses)} afiliado`,
         tono: 'azul',
         icono: 'bi-calendar-check',
       })
@@ -183,7 +183,7 @@ const tags = computed<Tag[]>(() => {
     })
     if (estado === 'ACTIVO')
       lista.push({
-        texto: `${textoAnios(r.anios)} con RUC`,
+        texto: `${textoAnios(r.anios, r.meses)} con RUC`,
         tono: 'teal',
         icono: 'bi-calendar-check',
       })
@@ -230,7 +230,7 @@ const camposIess = computed<CampoLectura[]>(() => {
     },
     {
       etiqueta: a.fecha_corte ? 'Tiempo afiliado al corte' : 'Tiempo afiliado',
-      valor: textoAnios(a.anios),
+      valor: textoAnios(a.anios, a.meses),
       resaltar: true,
     },
   ]
@@ -254,7 +254,7 @@ const camposRuc = computed<CampoLectura[]>(() => {
   }
   const lista: CampoLectura[] = [
     { etiqueta: 'Estado', valor: estadoRuc.value, resaltar: true },
-    { etiqueta: 'Tiempo con RUC', valor: textoAnios(r.anios), resaltar: true },
+    { etiqueta: 'Tiempo con RUC', valor: textoAnios(r.anios, r.meses), resaltar: true },
     {
       etiqueta: 'Inicio de actividades',
       valor: formatearFecha(r.fecha_inicio_actividades),
@@ -284,7 +284,7 @@ const otrasAfiliaciones = computed(() =>
       : `${a.tipo_afiliacion_texto} · tiempo parcial`,
     fecha_ingreso: formatearFecha(a.fecha_ingreso),
     fecha_salida: a.fecha_salida ? formatearFecha(a.fecha_salida) : 'VIGENTE',
-    tiempo: textoAnios(a.anios),
+    tiempo: textoAnios(a.anios, a.meses),
   }))
 )
 

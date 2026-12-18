@@ -15,6 +15,7 @@ import TableFilters from 'components/tables/view/TableFilters.vue'
 import EditarTablaModal from './EditarTablaModal.vue'
 import CustomButtons from './CustomButtonsTable.vue'
 import VisorArchivos from './VisorArchivos.vue'
+import EtiquetaColumna from './EtiquetaColumna.vue'
 
 // Logica y controladores
 import { VisibleModal } from '../application/VisibleModal'
@@ -29,6 +30,7 @@ export default defineComponent({
     CustomButtons,
     TableFilters,
     VisorArchivos,
+    EtiquetaColumna,
   },
   props: {
     referencia: Object as () => Ref,

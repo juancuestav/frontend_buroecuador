@@ -42,7 +42,7 @@
             {{ calificacionScore(equifax.score.valor) }}
           </span>
           <div class="text-caption text-grey-8 q-mt-sm">
-            Mínimo para calificar: {{ SCORE_MINIMO }}
+            Mínimo para calificar: {{ scoreMinimo }}
           </div>
         </div>
       </div>
@@ -181,20 +181,25 @@ import {
   textoAnios,
 } from '../../domain/formato'
 import SeccionRevision from './SeccionRevision.vue'
+import { PARAMETROS_PREDETERMINADOS } from '../../domain/ParametrosRevision'
 import CamposLectura from 'components/lectura/CamposLectura.vue'
 import TablaOperaciones from './TablaOperaciones.vue'
 import { useGraficoVisible } from '../composables/useGraficoVisible'
 
-const SCORE_MINIMO = 750
 // Escala fija de ambos scores (Equifax 0–999)
 const ESCALA_SCORE = 999
 
-const props = defineProps<{
-  equifax: DatosEquifax
-  consultadoAt: string | null
-  cliente: ClienteRevision
-  relacion: RevisionCredito['relacion_laboral']
-}>()
+const props = withDefaults(
+  defineProps<{
+    equifax: DatosEquifax
+    consultadoAt: string | null
+    cliente: ClienteRevision
+    relacion: RevisionCredito['relacion_laboral']
+    // El de la revisión (puede venir de parámetros modificados)
+    scoreMinimo?: number
+  }>(),
+  { scoreMinimo: PARAMETROS_PREDETERMINADOS.score_minimo }
+)
 
 // Los gráficos se crean solo cuando el contenedor es visible y sin la
 // transformación de la transición de pestañas (ver useGraficoVisible)

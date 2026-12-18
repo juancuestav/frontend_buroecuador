@@ -41,6 +41,7 @@
       :cliente="revision.cliente"
       :relacion="revision.relacion_laboral"
       :consultado-at="revision.equifax_consultado_at"
+      :score-minimo="revision.parametros?.score_minimo"
     />
     <relacion-laboral :relacion="revision.relacion_laboral" />
   </div>
