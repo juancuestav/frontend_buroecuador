@@ -61,6 +61,8 @@ export interface GrupoWhatsapp {
   // consulta: sus integrantes consultan. validador: el asesor de un banco responde los reenvíos
   tipo?: 'consulta' | 'validador'
   banco?: string | null
+  // Solo validadores: el integrante cuyas respuestas cuentan como respuesta del banco
+  asesor_integrante_id?: number | null
   // Solo grupos de consulta: las cédulas que califican se reenvían a los bancos
   reenviar_a_bancos?: boolean
   integrantes?: IntegranteWhatsapp[]

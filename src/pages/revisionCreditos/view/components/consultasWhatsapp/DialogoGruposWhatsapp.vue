@@ -51,7 +51,7 @@
                   {{ (g.integrantes?.length ?? 0) === 1 ? '1 integrante' : `${g.integrantes?.length ?? 0} integrantes` }}
                 </q-item-label>
                 <q-item-label v-if="g.tipo === 'validador' || g.reenviar_a_bancos" caption class="text-primary">
-                  {{ g.tipo === 'validador' ? `Validador · ${nombreBanco(g.banco)}` : 'Reenvía a bancos' }}
+                  {{ g.tipo === 'validador' ? `Validador · ${nombreBanco(g.banco)}${g.asesor_integrante_id ? '' : ' · Sin asesor'}` : 'Reenvía a bancos' }}
                 </q-item-label>
               </q-item-section>
               <q-item-section v-if="!g.activo" side>
@@ -178,6 +178,37 @@
               </div>
             </div>
             <div class="text-caption text-grey-7 q-mt-xs">{{ descripcionUso }}</div>
+
+            <!-- Validador: solo las respuestas de este integrante cuentan -->
+            <div v-if="grupo.tipo === 'validador'" class="row items-center q-col-gutter-sm q-mt-sm">
+              <div class="col-12 col-sm-6">
+                <q-select
+                  :model-value="grupo.asesor_integrante_id ?? null"
+                  :options="opcionesAsesor"
+                  emit-value
+                  map-options
+                  clearable
+                  dense
+                  outlined
+                  label="Asesor del grupo"
+                  :disable="guardando || sinIntegrantes"
+                  @update:model-value="guardarCambio({ asesor_integrante_id: $event ?? null }, $event ? 'Asesor del grupo guardado: solo sus respuestas se toman en cuenta.' : 'El grupo quedó sin asesor: no se registran respuestas.')"
+                />
+              </div>
+              <div class="col-12 col-sm-6 text-caption text-grey-7">
+                Solo sus respuestas (con "Responder" sobre la cédula) se toman como
+                respuesta del banco. Los mensajes de los demás integrantes se ignoran.
+              </div>
+            </div>
+            <q-banner
+              v-if="grupo.tipo === 'validador' && !sinIntegrantes && !grupo.asesor_integrante_id"
+              dense
+              rounded
+              class="bg-orange-1 text-orange-10 q-mt-sm"
+            >
+              <template #avatar><q-icon name="bi-exclamation-triangle" /></template>
+              Elija el asesor del grupo: mientras no haya uno, no se registran las respuestas del banco.
+            </q-banner>
 
             <q-separator class="q-my-md" />
 
@@ -309,6 +340,17 @@
               <template #body-cell-numero="{ row }">
                 <q-td>{{ formatearNumero(row.numero) }}</q-td>
               </template>
+              <template #body-cell-nombre="{ row }">
+                <q-td>
+                  {{ row.nombre }}
+                  <q-badge
+                    v-if="grupo.tipo === 'validador' && row.id === grupo.asesor_integrante_id"
+                    color="primary"
+                    label="Asesor"
+                    class="q-ml-xs"
+                  />
+                </q-td>
+              </template>
               <template #body-cell-estado="{ row }">
                 <q-td>
                   <q-badge :color="row.bloqueado ? 'negative' : 'positive'" :label="row.bloqueado ? 'Bloqueado' : 'Habilitado'" />
@@ -372,6 +414,10 @@ const modo = computed<'vacio' | 'nuevo' | 'grupo' | 'cargando'>(() => {
 })
 
 const sinIntegrantes = computed(() => !(grupo.value?.integrantes?.length))
+// Validador: integrantes que se pueden elegir como asesor del grupo
+const opcionesAsesor = computed(() =>
+  (grupo.value?.integrantes ?? []).map((i) => ({ value: i.id, label: i.nombre }))
+)
 
 const columnas: QTableColumn<IntegranteWhatsapp>[] = [
   { name: 'nombre', field: 'nombre', label: 'Nombre', align: 'left' },
