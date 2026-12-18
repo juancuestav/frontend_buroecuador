@@ -32,6 +32,7 @@ import {
   OPCIONES_MESES_IESS,
   OPCIONES_MESES_RUC,
   OPCIONES_SCORE,
+  PARAMETROS_OTROS_BANCOS,
   PARAMETROS_PREDETERMINADOS,
   ParametrosRevision,
   sonPredeterminados,
@@ -73,6 +74,13 @@ export default defineComponent({
     const puedeAsignarAsesor = autenticacion.can(
       'asignar.asesor_revision_creditos'
     )
+    // Un permiso por cada check de parámetros
+    const puedeValidarOtrosBancos = autenticacion.can(
+      'validar.otros_bancos_revision_creditos'
+    )
+    const puedeEditarParametros = autenticacion.can(
+      'editar.parametros_revision_creditos'
+    )
     const usuarioActual = {
       id: autenticacion.user?.id as number,
       nombre: autenticacion.nombreUsuario as string,
@@ -94,8 +102,13 @@ export default defineComponent({
     const cedula = ref<string | null>('')
     const forzarEquifax = ref(false)
 
-    // Parámetros de validación editados para la próxima consulta
+    // Parámetros de validación de la próxima consulta: "Validar otros bancos"
+    // los fija en PARAMETROS_OTROS_BANCOS y "Editar parámetros" permite
+    // cambiarlos partiendo de esos valores (o de los predeterminados)
     const editarParametros = ref(false)
+    const validarOtrosBancos = ref(false)
+    const parametrosBase = () =>
+      validarOtrosBancos.value ? PARAMETROS_OTROS_BANCOS : PARAMETROS_PREDETERMINADOS
     const parametros = reactive<ParametrosRevision>({ ...PARAMETROS_PREDETERMINADOS })
     const parametrosPredeterminados = computed(() => sonPredeterminados(parametros))
     const opcionesEdadMinima = computed(() =>
@@ -107,8 +120,18 @@ export default defineComponent({
     const claseParametro = (clave: keyof ParametrosRevision) =>
       parametros[clave] !== PARAMETROS_PREDETERMINADOS[clave] ? 'parametro-modificado' : ''
     function restablecerParametros() {
-      Object.assign(parametros, PARAMETROS_PREDETERMINADOS)
+      Object.assign(parametros, parametrosBase())
     }
+    // Al marcar o desmarcar un check se parte de los valores que le corresponden
+    watch(validarOtrosBancos, restablecerParametros)
+    watch(editarParametros, (editar) => {
+      if (!editar) restablecerParametros()
+    })
+    const parametrosSinCambios = computed(() =>
+      (Object.keys(parametros) as (keyof ParametrosRevision)[]).every(
+        (clave) => parametros[clave] === parametrosBase()[clave]
+      )
+    )
     const revision = ref<RevisionCredito | null>(null)
     const procesando = ref(false)
     const dialogoDetenida = ref(false)
@@ -151,8 +174,9 @@ export default defineComponent({
       }
 
       // Con los valores predeterminados es una consulta normal (sin copia)
-      const conParametros = editarParametros.value && !parametrosPredeterminados.value
-      if (editarParametros.value && !conParametros) {
+      const usaParametros = editarParametros.value || validarOtrosBancos.value
+      const conParametros = usaParametros && !parametrosPredeterminados.value
+      if (usaParametros && !conParametros) {
         notificarInformacion(
           'Los parámetros son los predeterminados: se hará una consulta normal.'
         )
@@ -169,7 +193,9 @@ export default defineComponent({
             identificacion: cedula.value,
             forzar_equifax: forzarEquifax.value,
             asesor_id: asesorId.value,
-            parametros: conParametros ? { ...parametros } : undefined,
+            parametros: conParametros
+              ? { ...parametros, otros_bancos: validarOtrosBancos.value }
+              : undefined,
           })
         )
         forzarEquifax.value = false
@@ -220,6 +246,7 @@ export default defineComponent({
       cedula.value = ''
       forzarEquifax.value = false
       editarParametros.value = false
+      validarOtrosBancos.value = false
       restablecerParametros()
       asesorId.value = usuarioActual.id
       limpiarResultado()
@@ -373,6 +400,8 @@ export default defineComponent({
       cedula,
       forzarEquifax,
       editarParametros,
+      validarOtrosBancos,
+      parametrosSinCambios,
       parametros,
       parametrosPredeterminados,
       opcionesEdadMinima,
@@ -381,6 +410,7 @@ export default defineComponent({
       restablecerParametros,
       textoMeses,
       PREDETERMINADOS: PARAMETROS_PREDETERMINADOS,
+      OTROS_BANCOS: PARAMETROS_OTROS_BANCOS,
       OPCIONES_MESES_IESS,
       OPCIONES_MESES_RUC,
       OPCIONES_SCORE,
@@ -396,6 +426,8 @@ export default defineComponent({
       filtroPerteneceA,
       puedeVerTodas,
       puedeAsignarAsesor,
+      puedeValidarOtrosBancos,
+      puedeEditarParametros,
       asesores,
       asesorId,
       opcionesPerteneceA,

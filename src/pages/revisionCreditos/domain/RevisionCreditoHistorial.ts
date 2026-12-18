@@ -13,6 +13,8 @@ export class RevisionCreditoHistorial extends EntidadAuditable {
   resultado: string | null
   // Copia evaluada con parámetros modificados (etiqueta "Modificadas")
   modificada: boolean
+  // Copia del check "Validar otros bancos" (etiqueta "Otros Bancos")
+  otros_bancos: boolean
   score: number | null
   equifax: string | null
   asesor: string | null
@@ -30,6 +32,7 @@ export class RevisionCreditoHistorial extends EntidadAuditable {
     this.nombres = null
     this.resultado = null
     this.modificada = false
+    this.otros_bancos = false
     this.score = null
     this.equifax = null
     this.asesor = null

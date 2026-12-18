@@ -149,22 +149,45 @@
           </div>
 
           <!-- Parámetros de validación solo para esta consulta -->
-          <div class="col-12 col-sm-6 col-md-6 col-lg-3">
+          <div
+            v-if="puedeValidarOtrosBancos || puedeEditarParametros"
+            class="col-12 col-sm-6 col-md-6 col-lg-3"
+          >
             <label class="q-mb-sm block">Parámetros</label>
-            <div class="row items-center no-wrap campo-equifax">
-              <q-checkbox
-                v-model="editarParametros"
-                label="Editar parámetros de validación"
-                :disable="procesando"
-                dense
-              />
-              <q-icon name="bi-info-circle" size="16px" class="q-ml-sm">
-                <q-tooltip class="bg-dark">
-                  Revisa con otros valores de edad, antigüedad y score. Se
-                  guarda la consulta normal y una copia "Modificadas" en el
-                  historial.
-                </q-tooltip>
-              </q-icon>
+            <div class="column q-gutter-y-xs campo-equifax">
+              <div v-if="puedeValidarOtrosBancos" class="row items-center no-wrap">
+                <q-checkbox
+                  v-model="validarOtrosBancos"
+                  label="Validar otros bancos"
+                  :disable="procesando"
+                  dense
+                />
+                <q-icon name="bi-info-circle" size="16px" class="q-ml-sm">
+                  <q-tooltip class="bg-dark">
+                    Revisa con edad de {{ OTROS_BANCOS.edad_minima }} a
+                    {{ OTROS_BANCOS.edad_maxima }} años, IESS
+                    {{ textoMeses(OTROS_BANCOS.meses_iess) }}, RUC
+                    {{ textoMeses(OTROS_BANCOS.meses_ruc) }} y score
+                    {{ OTROS_BANCOS.score_minimo }}. Se guarda la consulta
+                    normal y una copia "Otros Bancos" en el historial.
+                  </q-tooltip>
+                </q-icon>
+              </div>
+              <div v-if="puedeEditarParametros" class="row items-center no-wrap">
+                <q-checkbox
+                  v-model="editarParametros"
+                  label="Editar parámetros"
+                  :disable="procesando"
+                  dense
+                />
+                <q-icon name="bi-info-circle" size="16px" class="q-ml-sm">
+                  <q-tooltip class="bg-dark">
+                    Revisa con otros valores de edad, antigüedad y score. Se
+                    guarda la consulta normal y una copia "Modificadas" en el
+                    historial.
+                  </q-tooltip>
+                </q-icon>
+              </div>
             </div>
           </div>
 
@@ -218,13 +241,14 @@
                 color="primary"
                 icon="bi-arrow-counterclockwise"
                 label="Restablecer"
-                :disable="procesando || parametrosPredeterminados"
+                :disable="procesando || parametrosSinCambios"
                 @click="restablecerParametros"
               />
             </div>
             <div class="text-caption text-grey-7 q-mb-md">
               En el historial quedan dos registros: uno con los parámetros
-              predeterminados y una copia "Modificadas" con estos valores.
+              predeterminados y una copia
+              "{{ validarOtrosBancos ? 'Otros Bancos' : 'Modificadas' }}" con estos valores.
             </div>
 
             <div class="row q-col-gutter-md">

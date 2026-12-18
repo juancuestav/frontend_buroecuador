@@ -30,7 +30,13 @@
     >
       <q-icon name="bi-sliders" size="20px" class="callout__icono" />
       <div class="col">
-        <div class="text-bold">Consulta con parámetros modificados</div>
+        <div class="text-bold">
+          {{
+            revision.parametros.otros_bancos
+              ? 'Consulta con los parámetros de otros bancos'
+              : 'Consulta con parámetros modificados'
+          }}
+        </div>
         <div class="callout__texto">
           {{ resumenParametros(revision.parametros) }}
         </div>

@@ -20,6 +20,18 @@ export const PARAMETROS_PREDETERMINADOS: ParametrosRevision = {
   score_minimo: 750,
 }
 
+/**
+ * Check "Validar otros bancos": parámetros fijos para revisar al cliente con
+ * las reglas de otros bancos (se guarda como copia "Modificadas").
+ */
+export const PARAMETROS_OTROS_BANCOS: ParametrosRevision = {
+  edad_minima: 21,
+  edad_maxima: 60,
+  meses_iess: 12,
+  meses_ruc: 12,
+  score_minimo: 750,
+}
+
 // Mismos rangos y opciones que valida el backend
 const EDAD_DESDE = 18
 const EDAD_HASTA = 75
@@ -49,6 +61,8 @@ export const OPCIONES_SCORE = Array.from(
 
 /** Color de la etiqueta "Modificadas" (amarillo anaranjado) */
 export const COLOR_MODIFICADAS = '#f59e0b'
+/** Color de la etiqueta "Otros Bancos" (copias del check "Validar otros bancos") */
+export const COLOR_OTROS_BANCOS = '#0ea5e9'
 
 /** "3 meses", "1 año", "2 años" */
 export function textoMeses(meses: number): string {

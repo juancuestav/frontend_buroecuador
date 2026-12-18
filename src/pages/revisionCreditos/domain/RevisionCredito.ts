@@ -169,7 +169,7 @@ export interface RevisionCredito {
   analisis: string | null
   validaciones: Validacion[]
   // Parámetros con los que se evaluó; modificados = copia "Modificadas"
-  parametros?: ParametrosRevision & { modificados: boolean }
+  parametros?: ParametrosRevision & { modificados: boolean; otros_bancos: boolean }
   // Revisión con los parámetros predeterminados de la que se hizo la copia
   revision_base?: { id: number; resultado: string } | null
   autorizaciones: Autorizacion[]
