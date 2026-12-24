@@ -54,6 +54,7 @@ Casi todas las pantallas CRUD se construyen con:
 
 ### Piezas compartidas (reutilizar antes de escribir otra)
 
+- Etiqueta de color junto al valor de una columna: `ColumnConfig.etiqueta: (fila) => { texto, color } | null`, que `EssentialTablePagination` dibuja con `components/tables/view/EtiquetaColumna.vue` en la celda y en la vista de tarjeta (p. ej. "Modificadas" y "Otros Bancos" en Revisión de créditos).
 - `components/filtros/`: `PestanasConteo` (pestañas con conteo sobre la tabla) y `FiltroRangoFechas` (Desde/Hasta con calendario para el slot `#filtros-listado`; `v-model:desde`, `v-model:hasta`, `@cambio`).
 - `components/lectura/CamposLectura.vue` (+ `CampoLectura`): campos informativos de solo lectura; `solo-texto` los muestra como etiqueta y valor, sin input.
 - `shared/filtros/useRangoFechas` (`rangoValido(desde, hasta)` avisa si el rango está invertido) y `shared/asesores/useAsesores(endpoint, habilitado)` (lista `{ asesores }` cargada al montar).
