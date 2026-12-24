@@ -55,10 +55,22 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      # ssh-keyscan falla a veces sin devolver claves (el servidor no responde a
+      # tiempo): se reintenta hasta 5 veces antes de dar el paso por fallido
       - name: Registrar host en known_hosts
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+          for intento in 1 2 3 4 5; do
+            if ssh-keyscan -T 15 -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" > /tmp/host_keys 2>/dev/null \
+              && [ -s /tmp/host_keys ]; then
+              cat /tmp/host_keys >> ~/.ssh/known_hosts
+              exit 0
+            fi
+            echo "ssh-keyscan sin respuesta (intento $intento de 5), reintentando en $((intento * 5)) s"
+            sleep $((intento * 5))
+          done
+          echo "No se pudieron obtener las claves del servidor"
+          exit 1
 
       - name: Deploy con rsync
         run: |
