@@ -94,13 +94,17 @@ El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su p
 - **Pusher:** los eventos se emiten desde `app/Events/` del backend; el frontend se suscribe a canales públicos, algunos por usuario (p. ej. `archivo-reporte-tracker-<user_id>`). El nombre de canal/evento debe coincidir en ambos repos.
 - Ambos repos despliegan a producción en cada push a `main`; las migraciones del backend se corren a mano en el servidor, así que un cambio de frontend que dependa de una columna nueva requiere migrar antes.
 
+### Revisión de créditos
+
+Pantalla `src/pages/revisionCreditos/`. Motor, checks "Validar otros bancos" y "Editar parámetros" (cada uno con su permiso; la copia lleva la etiqueta "Otros Bancos" o "Modificadas" y va en la pestaña "Modificadas") y reenvío a los bancos: `../backend_buro/docs/revision-creditos.md`. Valores y opciones en `domain/ParametrosRevision.ts`, que deben coincidir con `ParametrosRevision.php`.
+
 ### Créditos en línea
 
 Flujo completo (copia desde Solicitud de crédito, evaluación, checks de Guayaquil/Equifax y asignación del asesor por n8n), con diagrama de secuencia: `../backend_buro/docs/creditos-en-linea.md`. Pantalla: `src/pages/creditosEnLinea/`.
 
 ### Consultas por WhatsApp
 
-Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`). **Validador en bancos** (mismo documento): las cédulas que califican se reenvían a los grupos validadores de Banco Pichincha y Banco Guayaquil y la respuesta del asesor vuelve al grupo; columnas por banco con `components/validacionesBanco/` (`CeldaBanco`, `DialogoHistorialBanco`) y API en `shared/validacionesBanco/`.
+Grupos de WhatsApp que consultan cédulas con el motor de Revisión de créditos (n8n transporta, Buró autoriza y evalúa): `../backend_buro/docs/consultas-whatsapp.md`. Pestaña "Consultas Whatsapp" de Revisión de créditos (`src/pages/revisionCreditos/view/components/consultasWhatsapp/`). **Validador en bancos** (mismo documento): las cédulas que califican (en un grupo o en la web) se reenvían a los grupos validadores de Banco Pichincha y Banco Guayaquil; solo cuenta la respuesta del asesor de cada grupo (`asesor_integrante_id`, se elige en Grupos e integrantes), que vuelve al grupo de origen o, si la consulta fue web, queda en las columnas del Historial; columnas por banco con `components/validacionesBanco/` (`CeldaBanco`, `DialogoHistorialBanco`) y API en `shared/validacionesBanco/`.
 
 ### Grupos de asignación
 
