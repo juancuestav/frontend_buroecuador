@@ -22,6 +22,8 @@ export interface Autorizacion {
   paso: PasoRevision
   usuario: string | null
   fecha: string | null
+  // Revisión en la que se autorizó, si se recordó de otra
+  revision_id?: number | null
 }
 
 export interface ClienteRevision {
@@ -164,7 +166,8 @@ export interface RevisionCredito {
   id: number
   identificacion: string
   estado: EstadoRevision
-  paso_detenido: PasoRevision | null
+  // Lo que falta autorizar en una no elegible (una sola autorización para todo)
+  pasos_incumplidos: PasoRevision[]
   califica: boolean
   analisis: string | null
   validaciones: Validacion[]
@@ -194,6 +197,8 @@ export interface RevisionCredito {
   }
   equifax: DatosEquifax | null
   equifax_consultado_at: string | null
+  // Usó una consulta guardada, sin costo
+  equifax_reutilizada: boolean
   puede_continuar: boolean
 }
 
@@ -201,6 +206,10 @@ export const NOMBRE_PASO: Record<PasoRevision, string> = {
   ed: 'Edad',
   laboral: 'Relación laboral (IESS / RUC)',
 }
+
+/** "Edad y Relación laboral (IESS / RUC)" */
+export const textoIncumplidos = (revision: RevisionCredito): string =>
+  revision.pasos_incumplidos.map((paso) => NOMBRE_PASO[paso]).join(' y ')
 
 
 // Reporte PDF generado con la respuesta de Equifax de la revisión

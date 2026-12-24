@@ -108,7 +108,7 @@
         <q-icon name="bi-person-check-fill" class="q-mr-xs" />
         {{ NOMBRE_PASO[a.paso] }}: se continuó con autorización{{
           a.usuario ? ` (${a.usuario}${a.fecha ? ', ' + a.fecha : ''})` : ''
-        }}
+        }}{{ a.revision_id ? `, dada en la revisión #${a.revision_id}` : '' }}
       </div>
     </div>
 
@@ -119,7 +119,7 @@
         color="warning"
         text-color="black"
         icon-right="bi-arrow-right"
-        label="Continuar con las validaciones"
+        label="Autorizar y continuar"
         no-caps
         unelevated
         :loading="cargando"
@@ -145,6 +145,7 @@ import {
   EstadoValidacion,
   NOMBRE_PASO,
   RevisionCredito,
+  textoIncumplidos,
 } from '../../domain/RevisionCredito'
 import SeccionRevision from './SeccionRevision.vue'
 import { resumenParametros } from '../../domain/ParametrosRevision'
@@ -192,11 +193,9 @@ const resultado = computed(() => {
       tono: 'advertencia',
       icono: 'bi-exclamation-octagon-fill',
       titulo: 'Perfil no elegible',
-      subtitulo: `No cumple: ${
-        NOMBRE_PASO[r.paso_detenido ?? 'ed']
-      }.${
+      subtitulo: `No cumple: ${textoIncumplidos(r)}.${
         r.puede_continuar
-          ? ' Puede continuar con las siguientes validaciones.'
+          ? ' Puede autorizar y continuar con el score de Equifax.'
           : ''
       }`,
     }

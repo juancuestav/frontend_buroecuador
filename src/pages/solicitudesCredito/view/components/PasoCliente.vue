@@ -42,7 +42,8 @@
           </template>
         </q-input>
       </div>
-      <div v-if="!solicitud" class="col-12 col-md-4">
+      <!-- Paga aunque haya una consulta guardada: solo con permiso -->
+      <div v-if="!solicitud && puedeForzar" class="col-12 col-md-4">
         <q-checkbox
           v-model="forzarEquifax"
           label="Forzar nueva consulta a Equifax"
@@ -235,7 +236,8 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { endpoints } from 'config/api'
 import { useAsesores } from 'shared/asesores/useAsesores'
-import { QForm, useQuasar } from 'quasar'
+import { useForzarEquifax } from 'shared/equifax/useForzarEquifax'
+import { QForm } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
 import ResultadoValidacion from 'pages/revisionCreditos/view/components/ResultadoValidacion.vue'
 import DatosCliente from 'pages/revisionCreditos/view/components/DatosCliente.vue'
@@ -261,11 +263,13 @@ const emit = defineEmits<{
   (e: 'continuar', revisionId: number, datos: DatosPasoCliente): void
 }>()
 
-const $q = useQuasar()
 const { notificarError, notificarAdvertencia } = useNotificaciones()
 
 const cedula = ref<string>(props.solicitud?.identificacion ?? '')
+const { puedeForzar, confirmarForzar } = useForzarEquifax()
 const forzarEquifax = ref(false)
+// Se confirmó forzar pero el perfil no es elegible: se aplica al autorizarlo
+let forzarAlContinuar = false
 const procesando = ref(false)
 const resultado = ref<RevisionParaSolicitud | null>(null)
 
@@ -350,26 +354,15 @@ async function revisar(forzar = forzarEquifax.value) {
     notificarAdvertencia('Ingrese una cédula de 10 dígitos.')
     return
   }
-  if (forzar) {
-    const confirmado = await new Promise<boolean>((resolve) =>
-      $q
-        .dialog({
-          title: 'Nueva consulta a Equifax',
-          message: 'La consulta a Equifax tiene costo. ¿Desea continuar?',
-          cancel: { label: 'Cancelar', flat: true, noCaps: true },
-          ok: { label: 'Consultar', color: 'primary', unelevated: true, noCaps: true },
-        })
-        .onOk(() => resolve(true))
-        .onCancel(() => resolve(false))
-    )
-    if (!confirmado) return
-  }
+  if (forzar && !(await confirmarForzar(cedula.value))) return
 
   resultado.value = null
+  forzarAlContinuar = false
   procesando.value = true
   try {
     resultado.value = await solicitudesApi.revisar(cedula.value, forzar)
     forzarEquifax.value = false
+    forzarAlContinuar = forzar && resultado.value.revision.estado === 'no_elegible'
   } catch (error) {
     notificarError(obtenerMensajeError(error, 'No se pudo revisar la cédula.'))
   } finally {
@@ -385,7 +378,8 @@ async function autorizar() {
   if (!resultado.value) return
   procesando.value = true
   try {
-    await solicitudesApi.continuarRevision(resultado.value.revision.id)
+    await solicitudesApi.continuarRevision(resultado.value.revision.id, forzarAlContinuar)
+    forzarAlContinuar = false
   } catch (error) {
     notificarError(obtenerMensajeError(error, 'No se pudo continuar la revisión.'))
     procesando.value = false

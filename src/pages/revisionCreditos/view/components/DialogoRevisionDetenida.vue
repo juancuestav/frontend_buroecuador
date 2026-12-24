@@ -29,8 +29,9 @@
           v-if="revision?.puede_continuar"
           class="text-caption text-blue-grey-7 q-mt-sm"
         >
-          Puede continuar con las siguientes validaciones. El perfil seguirá
-          constando como <b>no califica</b>.
+          Puede autorizar{{ variosPasos ? ' todo a la vez' : '' }} y continuar con
+          el score de Equifax. El perfil seguirá constando como
+          <b>no califica</b>.
         </div>
         <!-- Sin permiso: la revisión termina aquí -->
         <div v-else class="text-caption text-blue-grey-7 q-mt-sm">
@@ -58,7 +59,7 @@
           no-caps
           color="orange-8"
           icon-right="bi-arrow-right"
-          label="Continuar"
+          label="Autorizar y continuar"
           :loading="cargando"
           @click="emit('confirmar')"
         />
@@ -69,7 +70,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { NOMBRE_PASO, RevisionCredito } from '../../domain/RevisionCredito'
+import {
+  ClaveValidacion,
+  PasoRevision,
+  RevisionCredito,
+  textoIncumplidos,
+} from '../../domain/RevisionCredito'
 
 const props = defineProps<{
   modelValue: boolean
@@ -82,17 +88,26 @@ const emit = defineEmits<{
   (e: 'confirmar'): void
 }>()
 
+const CLAVES_PASO: Record<PasoRevision, ClaveValidacion[]> = {
+  ed: ['ed'],
+  laboral: ['iess', 'ruc'],
+}
+
+const pasos = computed(() => props.revision?.pasos_incumplidos ?? [])
+const variosPasos = computed(() => pasos.value.length > 1)
 const tituloPaso = computed(() =>
-  props.revision?.paso_detenido
-    ? `No cumple: ${NOMBRE_PASO[props.revision.paso_detenido]}`
+  props.revision && pasos.value.length
+    ? `No cumple: ${textoIncumplidos(props.revision)}`
     : ''
 )
 
-const fallidas = computed(() =>
-  (props.revision?.validaciones ?? []).filter(
-    (v) => v.estado === 'no_cumple' && v.detalle
+// Solo lo que detiene la revisión: si cumple el IESS, no tener RUC no cuenta
+const fallidas = computed(() => {
+  const claves = pasos.value.flatMap((paso) => CLAVES_PASO[paso])
+  return (props.revision?.validaciones ?? []).filter(
+    (v) => claves.includes(v.clave) && v.detalle
   )
-)
+})
 </script>
 
 <style scoped>

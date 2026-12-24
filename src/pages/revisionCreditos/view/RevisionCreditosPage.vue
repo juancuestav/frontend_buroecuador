@@ -191,7 +191,8 @@
             </div>
           </div>
 
-          <div class="col-12 col-sm-6 col-md-6 col-lg-2">
+          <!-- Paga aunque haya una consulta guardada: solo con permiso -->
+          <div v-if="puedeForzar" class="col-12 col-sm-6 col-md-6 col-lg-2">
             <label class="q-mb-sm block">Equifax</label>
             <div class="row items-center no-wrap campo-equifax">
               <q-checkbox
@@ -202,7 +203,8 @@
               />
               <q-icon name="bi-info-circle" size="16px" class="q-ml-sm">
                 <q-tooltip class="bg-dark">
-                  Obtiene información actualizada de Equifax para esta revisión.
+                  Paga una consulta nueva a Equifax aunque ya haya una guardada.
+                  Sin marcar, se usa la guardada sin costo.
                 </q-tooltip>
               </q-icon>
             </div>

@@ -20,6 +20,7 @@ import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpReposi
 import { useNotificaciones } from 'shared/notificaciones'
 import { useRangoFechas } from 'shared/filtros/useRangoFechas'
 import { useAsesores } from 'shared/asesores/useAsesores'
+import { useForzarEquifax } from 'shared/equifax/useForzarEquifax'
 import { configuracionColumnasRevisionesCredito } from '../domain/configuracionColumnasRevisionesCredito'
 import { RevisionCreditoController } from '../infraestructure/RevisionCreditoController'
 import { RevisionCreditoHistorial } from '../domain/RevisionCreditoHistorial'
@@ -100,7 +101,10 @@ export default defineComponent({
 
 
     const cedula = ref<string | null>('')
+    const { puedeForzar, confirmarForzar } = useForzarEquifax()
     const forzarEquifax = ref(false)
+    // Se confirmó forzar pero el perfil no es elegible: se aplica al autorizarlo
+    let forzarAlContinuar = false
 
     // Parámetros de validación de la próxima consulta: "Validar otros bancos"
     // los fija en PARAMETROS_OTROS_BANCOS y "Editar parámetros" permite
@@ -182,6 +186,10 @@ export default defineComponent({
         )
       }
 
+      const identificacion = cedula.value as string
+      const forzar = forzarEquifax.value
+      if (forzar && !(await confirmarForzar(identificacion))) return
+
       // Sin la revisión anterior en pantalla: mientras se consulta, o si la
       // nueva consulta falla, se veía la cédula nueva con datos del cliente
       // anterior
@@ -190,8 +198,8 @@ export default defineComponent({
       try {
         await ejecutar(() =>
           axios.post(axios.getEndpoint(endpoints.revision_creditos), {
-            identificacion: cedula.value,
-            forzar_equifax: forzarEquifax.value,
+            identificacion,
+            forzar_equifax: forzar,
             asesor_id: asesorId.value,
             parametros: conParametros
               ? { ...parametros, otros_bancos: validarOtrosBancos.value }
@@ -199,6 +207,7 @@ export default defineComponent({
           })
         )
         forzarEquifax.value = false
+        forzarAlContinuar = forzar && revision.value?.estado === 'no_elegible'
       } catch (error: any) {
         notificarError(
           obtenerMensajeError(error, 'No se pudo realizar la revisión.')
@@ -220,9 +229,10 @@ export default defineComponent({
           axios.post(
             axios.getEndpoint({ endpoint: endpoints.revision_creditos, id }) +
               '/continuar',
-            { forzar_equifax: forzarEquifax.value }
+            { forzar_equifax: forzarAlContinuar }
           )
         )
+        forzarAlContinuar = false
       } catch (error: any) {
         const mensaje =
           error?.response?.status === 429
@@ -236,6 +246,7 @@ export default defineComponent({
     /** Quita de pantalla la revisión mostrada y el diálogo de perfil no elegible */
     function limpiarResultado() {
       revision.value = null
+      forzarAlContinuar = false
       dialogoDetenida.value = false
       errorContinuar.value = null
     }
@@ -264,6 +275,7 @@ export default defineComponent({
 
     // "Consultar" en el historial abre la revisión guardada (sin consultar de nuevo)
     onConsultado((modelo: RevisionCredito) => {
+      limpiarResultado()
       revision.value = modelo
       cedula.value = modelo.identificacion
     })
@@ -275,6 +287,7 @@ export default defineComponent({
         const response: any = await axios.get(
           axios.getEndpoint({ endpoint: endpoints.revision_creditos, id })
         )
+        limpiarResultado()
         revision.value = response.data.modelo
         cedula.value = response.data.modelo.identificacion
         tabs.value = 'formulario'
@@ -398,6 +411,7 @@ export default defineComponent({
       mixin,
       configuracionColumnasRevisionesCredito,
       cedula,
+      puedeForzar,
       forzarEquifax,
       editarParametros,
       validarOtrosBancos,

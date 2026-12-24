@@ -25,12 +25,19 @@
           <q-icon name="bi-info-circle" size="12px">
             <q-tooltip class="bg-dark" max-width="300px">
               Llamadas a Equifax que devolvieron un reporte. Son las que
-              consumen el servicio.
+              consumen el servicio. No incluye las compras de reportes en
+              línea.
             </q-tooltip>
           </q-icon>
         </div>
         <div v-if="equifax.consultas_whatsapp" class="principal__leyenda">
           {{ equifax.consultas_whatsapp }} por consultas de WhatsApp
+        </div>
+        <div v-if="equifax.consultas_reportes" class="principal__leyenda">
+          {{ equifax.consultas_reportes }} por Reportes Multibanco
+        </div>
+        <div v-if="equifax.forzadas" class="principal__leyenda">
+          {{ equifax.forzadas }} con "Forzar nueva consulta"
         </div>
       </div>
     </div>

@@ -316,6 +316,22 @@
                   </q-input>
                 </div>
 
+                <!-- Paga aunque haya una consulta guardada: solo con permiso -->
+                <div v-if="puedeForzar" class="col-12">
+                  <q-checkbox
+                    v-model="forzarEquifax"
+                    label="Forzar nueva consulta a Equifax"
+                    :disable="cargandoEnvio"
+                    dense
+                  >
+                    <q-tooltip class="bg-dark" max-width="300px">
+                      Sin marcar, el reporte usa la consulta guardada de la
+                      identificación, sin costo. Solo se paga si nunca se
+                      consultó.
+                    </q-tooltip>
+                  </q-checkbox>
+                </div>
+
                 <div class="col-12 q-mt-md">
                   <q-btn
                     type="submit"
@@ -673,6 +689,8 @@ import { useRoute } from 'vue-router'
 import { AxiosHttpRepository } from 'shared/http/infraestructure/AxiosHttpRepository'
 import { useNotificaciones } from 'shared/notificaciones'
 import { useRangoFechas } from 'shared/filtros/useRangoFechas'
+import { useForzarEquifax } from 'shared/equifax/useForzarEquifax'
+import { formatearFechaBarra } from 'pages/revisionCreditos/domain/formato'
 import { useAuthenticationStore } from 'stores/authentication'
 import { useConfiguracionGeneralStore } from 'stores/configuracion_general'
 import { endpoints } from 'config/api'
@@ -729,6 +747,8 @@ const motivo = ref('')
 const codigoVerificacion = ref('')
 // Se muestra si el backend lo exige aunque la configuración cargada diga lo contrario
 const forzarCampoCodigo = ref(false)
+const { puedeForzar, confirmarForzar } = useForzarEquifax()
+const forzarEquifax = ref(false)
 const cargandoEnvio = ref(false)
 const animacionGeneracion = ref(false)
 
@@ -1056,8 +1076,57 @@ function obtenerMensajeError(error: any, porDefecto: string): string {
   return error?.response?.data?.message || porDefecto
 }
 
+const DIGITOS = { cedula: 10, ruc: 13 }
+
+/**
+ * Un número incompleto (p. ej. sin el 0 inicial) se consulta en Equifax sin
+ * obtener un reporte. Con otra cantidad de dígitos solo se acepta si es un
+ * documento extranjero, y se confirma.
+ *
+ * @return null si no se debe continuar
+ */
+async function confirmarIdentificacion(): Promise<{
+  extranjero: boolean
+} | null> {
+  const digitos = identificacion.value.trim().length
+  if (digitos === DIGITOS[tipoIdentificacion.value]) return { extranjero: false }
+
+  if (tipoIdentificacion.value === 'ruc') {
+    notificarAdvertencia(
+      `El RUC debe tener ${DIGITOS.ruc} dígitos y tiene ${digitos}.`
+    )
+    return null
+  }
+
+  return new Promise((resolve) =>
+    $q
+      .dialog({
+        title: 'Revise la identificación',
+        message: `Una cédula tiene ${DIGITOS.cedula} dígitos y la ingresada tiene ${digitos}. Puede faltar el 0 inicial. ¿Es un documento extranjero?`,
+        cancel: { label: 'Corregir', flat: true, noCaps: true },
+        ok: {
+          label: 'Es un documento extranjero',
+          color: 'primary',
+          unelevated: true,
+          noCaps: true,
+        },
+      })
+      .onOk(() => resolve({ extranjero: true }))
+      .onCancel(() => resolve(null))
+  )
+}
+
 async function enviarReporte() {
   if (!validarFormulario()) return
+  const documento = await confirmarIdentificacion()
+  if (!documento) return
+  if (
+    forzarEquifax.value &&
+    !documento.extranjero &&
+    !(await confirmarForzar(identificacion.value.trim()))
+  ) {
+    return
+  }
 
   const formData = new FormData()
   if (informacionPersonal.value) {
@@ -1071,6 +1140,8 @@ async function enviarReporte() {
   formData.append('tipoReporte', tipoReporte.value)
   formData.append('identificacion', identificacion.value.trim())
   formData.append('ws', ws.value)
+  formData.append('documento_extranjero', documento.extranjero ? '1' : '0')
+  formData.append('forzar_equifax', forzarEquifax.value ? '1' : '0')
 
   if (compraId.value) {
     formData.append('compra_id', compraId.value)
@@ -1096,6 +1167,10 @@ async function enviarReporte() {
       { headers: { 'Content-Type': 'multipart/form-data' } }
     )
 
+    // Si el reporte falla después, volver a generarlo usa la consulta ya pagada
+    forzarEquifax.value = false
+    const equifax = response.data.equifax
+
     // La generación continúa en segundo plano: se espera su resultado
     const resultado = await esperarGeneracion(response.data.generacion_id)
 
@@ -1117,7 +1192,11 @@ async function enviarReporte() {
     }
 
     await finalizarAnimacionGeneracion(true)
-    notificarCorrecto('El reporte se ha generado exitosamente.')
+    notificarCorrecto(
+      equifax?.reutilizada
+        ? `El reporte se generó con la consulta de Equifax guardada del ${formatearFechaBarra(equifax.consultado_at)}, sin costo.`
+        : 'El reporte se ha generado exitosamente.'
+    )
 
     // Buscar automáticamente el reporte recién generado
     Object.assign(filtros, filtrosVacios(), {

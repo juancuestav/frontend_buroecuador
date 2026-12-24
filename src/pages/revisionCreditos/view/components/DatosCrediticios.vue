@@ -6,6 +6,13 @@
     <!-- Resumen de operaciones activas -->
     <div class="row items-center chips-operaciones q-mb-md">
       <span
+        class="chip-moderno no-imprimir"
+        :class="reutilizada ? 'chip-moderno--teal' : 'chip-moderno--naranja'"
+      >
+        <q-icon :name="reutilizada ? 'bi-recycle' : 'bi-cash-coin'" size="14px" />
+        {{ reutilizada ? 'Equifax: reutilizada, sin costo' : 'Equifax: consulta nueva' }}
+      </span>
+      <span
         v-for="tag in tagsOperaciones"
         :key="tag.texto"
         class="chip-moderno"
@@ -193,6 +200,8 @@ const props = withDefaults(
   defineProps<{
     equifax: DatosEquifax
     consultadoAt: string | null
+    // La revisión usó una consulta guardada
+    reutilizada: boolean
     cliente: ClienteRevision
     relacion: RevisionCredito['relacion_laboral']
     // El de la revisión (puede venir de parámetros modificados)

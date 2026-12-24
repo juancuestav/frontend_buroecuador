@@ -82,6 +82,7 @@ export const endpoints = {
     'reportes-multibanco/generaciones'
   ),
   reportes_multibanco: new Endpoint('reportes-multibanco'),
+  consultas_equifax_guardada: new Endpoint('consultas-equifax/guardada'),
   revision_creditos: new Endpoint('revision-creditos'),
   revision_creditos_generaciones: new Endpoint(
     'revision-creditos/generaciones'

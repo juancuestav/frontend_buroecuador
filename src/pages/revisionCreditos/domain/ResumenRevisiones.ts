@@ -33,6 +33,10 @@ export interface MetricasPeriodo {
     reutilizadas: number
     // Consultas reales originadas por las consultas por WhatsApp
     consultas_whatsapp: number
+    // Consultas reales de la pantalla Reportes Multibanco
+    consultas_reportes: number
+    // Consultas pagadas con "Forzar nueva consulta"
+    forzadas: number
   }
 }
 
