@@ -54,7 +54,7 @@ Casi todas las pantallas CRUD se construyen con:
 
 ### Piezas compartidas (reutilizar antes de escribir otra)
 
-- Etiqueta de color junto al valor de una columna: `ColumnConfig.etiqueta: (fila) => { texto, color } | null`, que `EssentialTablePagination` dibuja con `components/tables/view/EtiquetaColumna.vue` en la celda y en la vista de tarjeta (p. ej. "Modificadas" y "Otros Bancos" en Revisión de créditos).
+- Etiqueta de color junto al valor de una columna: `ColumnConfig.etiqueta: (fila) => { texto, color } | null`, que `EssentialTablePagination` dibuja con `components/tables/view/EtiquetaColumna.vue` en la celda y en la vista de tarjeta.
 - `components/filtros/`: `PestanasConteo` (pestañas con conteo sobre la tabla) y `FiltroRangoFechas` (Desde/Hasta con calendario para el slot `#filtros-listado`; `v-model:desde`, `v-model:hasta`, `@cambio`).
 - `components/lectura/CamposLectura.vue` (+ `CampoLectura`): campos informativos de solo lectura; `solo-texto` los muestra como etiqueta y valor, sin input.
 - `shared/filtros/useRangoFechas` (`rangoValido(desde, hasta)` avisa si el rango está invertido) y `shared/asesores/useAsesores(endpoint, habilitado)` (lista `{ asesores }` cargada al montar).
@@ -97,7 +97,7 @@ El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su p
 
 ### Revisión de créditos
 
-Pantalla `src/pages/revisionCreditos/`. Motor, checks "Validar otros bancos" y "Editar parámetros" (cada uno con su permiso; la copia lleva la etiqueta "Otros Bancos" o "Modificadas" y va en la pestaña "Modificadas") y reenvío a los bancos: `../backend_buro/docs/revision-creditos.md`. Valores y opciones en `domain/ParametrosRevision.ts`, que deben coincidir con `ParametrosRevision.php`.
+Pantalla `src/pages/revisionCreditos/`. El detalle muestra Revisión bancos convenio y Revisión otros bancos en dos pestañas (`domain/OtrosBancos.ts`, `PestanasRevision.vue`, que también usa Ingreso de créditos). Los checks "Validar otros bancos" y "Editar parámetros" están ocultos con `MOSTRAR_CHECKS_PARAMETROS`; no eliminar su código. Motor, botones y reenvío a los bancos: `../backend_buro/docs/revision-creditos.md`. Valores y opciones en `domain/ParametrosRevision.ts`, que deben coincidir con `ParametrosRevision.php`.
 
 ### Créditos en línea
 

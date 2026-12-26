@@ -99,6 +99,7 @@
 
     <!-- Revisión -->
     <template #formulario>
+      <configuracion-otros-bancos v-if="puedeConfigurar" />
       <q-form class="no-imprimir" @submit.prevent="revisar">
         <div class="row q-col-gutter-sm q-pt-md">
           <div class="col-12 col-md-6 col-lg-4">

@@ -169,6 +169,13 @@ const columnasBase: QTableColumn<ConsultaWhatsapp>[] = [
   { name: 'identificacion', field: 'identificacion', label: 'Identificación', align: 'left' },
   { name: 'nombres', field: (f) => f.nombres ?? '—', label: 'Nombres', align: 'left' },
   { name: 'resultado', field: 'resultado', label: 'Resultado', align: 'left' },
+  {
+    name: 'revisado_en',
+    field: (f) => (f.revisado_en ?? []).join('\n') || '—',
+    label: 'Revisado en',
+    align: 'left',
+    style: 'white-space: pre',
+  },
   { name: 'score', field: (f) => f.score ?? '—', label: 'Score', align: 'right' },
 ]
 

@@ -37,7 +37,7 @@ import { ref, watch } from 'vue'
 import { useNotificaciones } from 'shared/notificaciones'
 import DetalleRevision from 'pages/revisionCreditos/view/components/DetalleRevision.vue'
 import DialogoRevisionDetenida from 'pages/revisionCreditos/view/components/DialogoRevisionDetenida.vue'
-import { RevisionCredito } from 'pages/revisionCreditos/domain/RevisionCredito'
+import { resultadoRevision, RevisionCredito } from 'pages/revisionCreditos/domain/RevisionCredito'
 import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { creditosEnLineaApi } from '../../infraestructure/creditosEnLineaApi'
 
@@ -84,17 +84,18 @@ watch(dialogoDetenida, (abierto) => {
 })
 
 /** Continúa una no elegible (con permiso) o consulta Equifax a mano ("Reintentar") */
-async function continuar() {
+async function continuar(otrosBancos = false) {
   if (!props.creditoId) return
   procesando.value = true
   errorContinuar.value = null
   try {
-    const { modelo, mensaje } = await creditosEnLineaApi.continuar(props.creditoId)
+    const { modelo, mensaje } = await creditosEnLineaApi.continuar(props.creditoId, otrosBancos)
     revision.value = modelo
-    dialogoDetenida.value = modelo.estado === 'no_elegible'
-    if (modelo.estado === 'no_elegible') notificarAdvertencia(mensaje)
-    else if (modelo.estado === 'pendiente_equifax') notificarError(mensaje)
-    else if (modelo.califica) notificarCorrecto(mensaje)
+    const resultado = resultadoRevision(modelo)
+    dialogoDetenida.value = resultado === 'no_elegible'
+    if (resultado === 'no_elegible') notificarAdvertencia(mensaje)
+    else if (resultado === 'pendiente_equifax') notificarError(mensaje)
+    else if (resultado === 'califica') notificarCorrecto(mensaje)
     else notificarInformacion(mensaje)
     emit('actualizada')
   } catch (error: any) {

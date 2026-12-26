@@ -1,4 +1,8 @@
 import { EntidadAuditable } from 'shared/entidad/domain/entidadAuditable'
+import {
+  ConfiguracionOtrosBancos,
+  OPCIONES_OTROS_BANCOS,
+} from 'pages/revisionCreditos/domain/OtrosBancos'
 
 /**
  * Crédito en línea: copia de una solicitud del formulario público
@@ -18,6 +22,8 @@ export class CreditoEnLinea extends EntidadAuditable {
   formulario_completo: boolean
   estado_clave: EstadoCreditoEnLinea | null
   estado_texto: string | null
+  // En cuál revisión calificó, una por línea
+  revisado_en: string | null
   motivo: string | null
   motivo_no_elegible: string | null
   puntaje: number | null
@@ -44,6 +50,7 @@ export class CreditoEnLinea extends EntidadAuditable {
     this.formulario_completo = false
     this.estado_clave = null
     this.estado_texto = null
+    this.revisado_en = null
     this.motivo = null
     this.motivo_no_elegible = null
     this.puntaje = null
@@ -63,7 +70,7 @@ export type EstadoCreditoEnLinea =
   | 'no_elegible'
   | 'pendiente_equifax'
 
-export interface ConfiguracionCreditosEnLinea {
+export interface ConfiguracionCreditosEnLinea extends ConfiguracionOtrosBancos {
   validar_equifax: boolean
   validar_equifax_nacional: boolean
 }
@@ -89,4 +96,5 @@ export const OPCIONES_CONFIGURACION: {
       'Consulta Equifax (con costo) a los clientes de cualquier ciudad que no tengan una consulta guardada.',
     icono: 'bi-globe-americas',
   },
+  ...OPCIONES_OTROS_BANCOS,
 ]

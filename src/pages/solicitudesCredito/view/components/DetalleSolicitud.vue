@@ -120,11 +120,13 @@
       </q-tab-panel>
 
       <q-tab-panel name="revision" class="q-px-none">
-        <resultado-validacion :revision="solicitud.revision">
-          <template #despues-calificacion>
-            <datos-cliente :cliente="solicitud.revision.cliente" />
-          </template>
-        </resultado-validacion>
+        <pestanas-revision v-slot="{ revision, nombre }" :revision="solicitud.revision">
+          <resultado-validacion :revision="revision" :nombre="nombre">
+            <template #despues-calificacion>
+              <datos-cliente :cliente="revision.cliente" />
+            </template>
+          </resultado-validacion>
+        </pestanas-revision>
       </q-tab-panel>
     </q-tab-panels>
 
@@ -219,6 +221,7 @@
 import { computed, reactive, ref } from 'vue'
 import { QForm } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
+import PestanasRevision from 'pages/revisionCreditos/view/components/PestanasRevision.vue'
 import ResultadoValidacion from 'pages/revisionCreditos/view/components/ResultadoValidacion.vue'
 import DatosCliente from 'pages/revisionCreditos/view/components/DatosCliente.vue'
 import { formatearMoneda } from 'pages/revisionCreditos/domain/formato'

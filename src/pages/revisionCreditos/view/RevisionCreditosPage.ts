@@ -11,6 +11,7 @@ import DialogoRevisionDetenida from './components/DialogoRevisionDetenida.vue'
 import DashboardRevisiones from './components/DashboardRevisiones.vue'
 import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo.vue'
 import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
+import ConfiguracionOtrosBancos from './components/ConfiguracionOtrosBancos.vue'
 import ConsultasWhatsapp from './components/consultasWhatsapp/ConsultasWhatsapp.vue'
 
 // Logica y controladores
@@ -24,11 +25,11 @@ import { useForzarEquifax } from 'shared/equifax/useForzarEquifax'
 import { configuracionColumnasRevisionesCredito } from '../domain/configuracionColumnasRevisionesCredito'
 import { RevisionCreditoController } from '../infraestructure/RevisionCreditoController'
 import { RevisionCreditoHistorial } from '../domain/RevisionCreditoHistorial'
-import { RevisionCredito } from '../domain/RevisionCredito'
+import { resultadoRevision, RevisionCredito } from '../domain/RevisionCredito'
 import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { COLORES_RESULTADO, EstadoResultado } from '../domain/ResumenRevisiones'
 import {
-  COLOR_MODIFICADAS,
+  MOSTRAR_CHECKS_PARAMETROS,
   OPCIONES_EDAD,
   OPCIONES_MESES_IESS,
   OPCIONES_MESES_RUC,
@@ -48,6 +49,7 @@ export default defineComponent({
     DashboardRevisiones,
     PestanasConteo,
     FiltroRangoFechas,
+    ConfiguracionOtrosBancos,
     ConsultasWhatsapp,
   },
   setup() {
@@ -75,11 +77,12 @@ export default defineComponent({
     const puedeAsignarAsesor = autenticacion.can(
       'asignar.asesor_revision_creditos'
     )
-    // Un permiso por cada check de parámetros
-    const puedeValidarOtrosBancos = autenticacion.can(
+    const puedeConfigurar = autenticacion.can('configurar.revision_creditos')
+    // Un permiso por cada check de parámetros (hoy ocultos)
+    const puedeValidarOtrosBancos = MOSTRAR_CHECKS_PARAMETROS && autenticacion.can(
       'validar.otros_bancos_revision_creditos'
     )
-    const puedeEditarParametros = autenticacion.can(
+    const puedeEditarParametros = MOSTRAR_CHECKS_PARAMETROS && autenticacion.can(
       'editar.parametros_revision_creditos'
     )
     const usuarioActual = {
@@ -217,9 +220,10 @@ export default defineComponent({
 
     /**
      * Continúa una revisión no elegible (solo con permiso; el backend lo indica
-     * en puede_continuar) o reintenta la consulta a Equifax.
+     * en puede_continuar) o reintenta la consulta a Equifax (con otrosBancos, la
+     * de Revisión otros bancos).
      */
-    async function continuar() {
+    async function continuar(otrosBancos = false) {
       if (!revision.value) return
       const id = revision.value.id
       errorContinuar.value = null
@@ -229,7 +233,7 @@ export default defineComponent({
           axios.post(
             axios.getEndpoint({ endpoint: endpoints.revision_creditos, id }) +
               '/continuar',
-            { forzar_equifax: forzarAlContinuar }
+            { forzar_equifax: !otrosBancos && forzarAlContinuar, otros_bancos: otrosBancos }
           )
         )
         forzarAlContinuar = false
@@ -265,11 +269,14 @@ export default defineComponent({
 
     function mostrarResultado(modelo: RevisionCredito, mensaje: string) {
       revision.value = modelo
-      dialogoDetenida.value = modelo.estado === 'no_elegible'
+      // El de las dos revisiones juntas: si califica en otros bancos, no se avisa
+      // que no es elegible en bancos convenio
+      const resultado = resultadoRevision(modelo)
+      dialogoDetenida.value = resultado === 'no_elegible'
 
-      if (modelo.estado === 'no_elegible') notificarAdvertencia(mensaje)
-      else if (modelo.estado === 'pendiente_equifax') notificarError(mensaje)
-      else if (modelo.califica) notificarCorrecto(mensaje)
+      if (resultado === 'no_elegible') notificarAdvertencia(mensaje)
+      else if (resultado === 'pendiente_equifax') notificarError(mensaje)
+      else if (resultado === 'califica') notificarCorrecto(mensaje)
       else notificarInformacion(mensaje)
     }
 
@@ -323,8 +330,6 @@ export default defineComponent({
         { valor: 'no_califica', etiqueta: 'No califica', color: colores.no_califica, icono: 'bi-x-circle' },
         { valor: 'no_elegible', etiqueta: 'No elegible', color: colores.no_elegible, icono: 'bi-slash-circle' },
         { valor: 'pendiente_equifax', etiqueta: 'Pendiente Equifax', color: colores.pendiente_equifax, icono: 'bi-cloud-slash' },
-        // Copias evaluadas con parámetros modificados
-        { valor: 'modificadas', etiqueta: 'Modificadas', color: COLOR_MODIFICADAS, icono: 'bi-sliders' },
       ].map((p) => ({ ...p, total: conteos.value[p.valor] ?? null }))
     })
 
@@ -440,6 +445,7 @@ export default defineComponent({
       filtroPerteneceA,
       puedeVerTodas,
       puedeAsignarAsesor,
+      puedeConfigurar,
       puedeValidarOtrosBancos,
       puedeEditarParametros,
       asesores,

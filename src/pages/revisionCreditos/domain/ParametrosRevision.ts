@@ -59,10 +59,12 @@ export const OPCIONES_SCORE = Array.from(
   (_, i) => 450 + i * 50
 )
 
-/** Color de la etiqueta "Modificadas" (amarillo anaranjado) */
-export const COLOR_MODIFICADAS = '#f59e0b'
-/** Color de la etiqueta "Otros Bancos" (copias del check "Validar otros bancos") */
-export const COLOR_OTROS_BANCOS = '#0ea5e9'
+/**
+ * Checks "Validar otros bancos" y "Editar parámetros": ocultos porque cada
+ * consulta ya incluye Revisión otros bancos. Su función se conserva por si se
+ * vuelven a necesitar: con true se muestran a quien tenga el permiso de cada uno.
+ */
+export const MOSTRAR_CHECKS_PARAMETROS: boolean = false
 
 /** "3 meses", "1 año", "2 años" */
 export function textoMeses(meses: number): string {

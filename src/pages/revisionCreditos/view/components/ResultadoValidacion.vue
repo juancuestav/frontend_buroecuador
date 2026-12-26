@@ -1,6 +1,6 @@
 <template>
   <seccion-revision
-    label="Resultado de la revisión"
+    :label="nombre ? `Resultado: ${nombre}` : 'Resultado de la revisión'"
     :caption="`Revisión #${revision.id} · ${revision.created_at}${
       revision.canal === 'WhatsApp' ? ' · Consulta por WhatsApp' : ''
     }${
@@ -150,7 +150,8 @@ import {
 import SeccionRevision from './SeccionRevision.vue'
 import { resumenParametros } from '../../domain/ParametrosRevision'
 
-const props = defineProps<{ revision: RevisionCredito; cargando?: boolean }>()
+// nombre: cuál de las dos revisiones de la consulta es
+const props = defineProps<{ revision: RevisionCredito; nombre?: string; cargando?: boolean }>()
 const emit = defineEmits<{
   (e: 'continuar'): void
   (e: 'reintentar'): void
@@ -184,6 +185,12 @@ const ESTADOS: Record<
     tono: 'gris',
     texto: 'No evaluada',
   },
+  no_aplica: {
+    icono: 'bi-info-circle',
+    color: 'grey-6',
+    tono: 'gris',
+    texto: 'No aplica',
+  },
 }
 
 const resultado = computed(() => {
@@ -207,6 +214,15 @@ const resultado = computed(() => {
       titulo: 'Revisión pendiente',
       subtitulo:
         'No se pudo consultar Equifax. Reintente para completar la validación del score.',
+    }
+  }
+  if (r.estado === 'sin_score') {
+    return {
+      tono: 'neutro',
+      icono: 'bi-dash-circle-fill',
+      titulo: 'Score no consultado',
+      subtitulo:
+        'Cumple la edad y la relación laboral. No hay una consulta de Equifax guardada y las consultas nuevas están desactivadas para esta revisión.',
     }
   }
   return r.califica

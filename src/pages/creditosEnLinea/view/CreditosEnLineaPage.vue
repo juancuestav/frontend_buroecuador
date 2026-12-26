@@ -28,7 +28,7 @@
           </div>
           <q-toggle
             :model-value="configuracion[opcion.clave]"
-            :disable="guardandoConfiguracion"
+            :disable="guardandoConfiguracion || opcionDeshabilitada(opcion.clave, configuracion)"
             color="positive"
             @update:model-value="cambiarConfiguracion(opcion.clave, $event)"
           />

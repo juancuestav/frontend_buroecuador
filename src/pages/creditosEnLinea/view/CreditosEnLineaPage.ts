@@ -24,6 +24,7 @@ import { ConfiguracionCreditosEnLinea, CreditoEnLinea, OPCIONES_CONFIGURACION } 
 import { ESTADOS } from '../domain/estados'
 import { CreditoEnLineaController } from '../infraestructure/CreditoEnLineaController'
 import { creditosEnLineaApi } from '../infraestructure/creditosEnLineaApi'
+import { opcionDeshabilitada } from 'pages/revisionCreditos/domain/OtrosBancos'
 
 export default defineComponent({
   components: {
@@ -130,6 +131,8 @@ export default defineComponent({
     const configuracion = reactive<ConfiguracionCreditosEnLinea>({
       validar_equifax: true,
       validar_equifax_nacional: false,
+      otros_bancos: false,
+      otros_bancos_equifax: false,
     })
     const guardandoConfiguracion = ref(false)
 
@@ -234,6 +237,7 @@ export default defineComponent({
       recargarListado,
       configuracion,
       OPCIONES_CONFIGURACION,
+      opcionDeshabilitada,
       guardandoConfiguracion,
       cambiarConfiguracion,
       asesores,

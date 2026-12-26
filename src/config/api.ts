@@ -89,6 +89,7 @@ export const endpoints = {
   ),
   revision_creditos_reportes: new Endpoint('revision-creditos/reportes'),
   revision_creditos_asesores: new Endpoint('revision-creditos/asesores'),
+  revision_creditos_configuracion: new Endpoint('revision-creditos/configuracion'),
   revision_creditos_resumen: new Endpoint('revision-creditos/resumen'),
   revision_creditos_consultas_whatsapp: new Endpoint('revision-creditos/consultas-whatsapp'),
   revision_creditos_validaciones_banco: new Endpoint('revision-creditos/validaciones-banco'),

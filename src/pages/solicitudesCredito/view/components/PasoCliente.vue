@@ -217,17 +217,24 @@
         </div>
       </q-form>
 
-      <resultado-validacion
+      <!-- Puede continuar quien califica en cualquiera de las dos revisiones -->
+      <pestanas-revision
+        v-slot="{ revision, nombre, otrosBancos }"
         class="q-mt-md"
         :revision="resultado.revision"
-        :cargando="procesando"
-        @continuar="autorizar"
-        @reintentar="autorizar"
       >
-        <template #despues-calificacion>
-          <datos-cliente :cliente="resultado.revision.cliente" />
-        </template>
-      </resultado-validacion>
+        <resultado-validacion
+          :revision="revision"
+          :nombre="nombre"
+          :cargando="procesando"
+          @continuar="autorizar()"
+          @reintentar="autorizar(otrosBancos)"
+        >
+          <template #despues-calificacion>
+            <datos-cliente :cliente="revision.cliente" />
+          </template>
+        </resultado-validacion>
+      </pestanas-revision>
     </template>
   </div>
 </template>
@@ -239,6 +246,7 @@ import { useAsesores } from 'shared/asesores/useAsesores'
 import { useForzarEquifax } from 'shared/equifax/useForzarEquifax'
 import { QForm } from 'quasar'
 import { useNotificaciones } from 'shared/notificaciones'
+import PestanasRevision from 'pages/revisionCreditos/view/components/PestanasRevision.vue'
 import ResultadoValidacion from 'pages/revisionCreditos/view/components/ResultadoValidacion.vue'
 import DatosCliente from 'pages/revisionCreditos/view/components/DatosCliente.vue'
 import { formatearFechaBarra } from 'pages/revisionCreditos/domain/formato'
@@ -372,13 +380,13 @@ async function revisar(forzar = forzarEquifax.value) {
 
 /**
  * Perfil no elegible: con permiso se autoriza en Revisión de créditos (o se
- * reintenta Equifax) y se vuelve a revisar para ver si ya puede continuar.
+ * reintenta Equifax; con otrosBancos, el de esa revisión) y se vuelve a revisar para ver si ya puede continuar.
  */
-async function autorizar() {
+async function autorizar(otrosBancos = false) {
   if (!resultado.value) return
   procesando.value = true
   try {
-    await solicitudesApi.continuarRevision(resultado.value.revision.id, forzarAlContinuar)
+    await solicitudesApi.continuarRevision(resultado.value.revision.id, forzarAlContinuar, otrosBancos)
     forzarAlContinuar = false
   } catch (error) {
     notificarError(obtenerMensajeError(error, 'No se pudo continuar la revisión.'))

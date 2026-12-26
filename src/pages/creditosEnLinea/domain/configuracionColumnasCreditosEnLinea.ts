@@ -18,6 +18,13 @@ export const configuracionColumnasCreditosEnLinea: ColumnConfig<CreditoEnLinea>[
     classes: (fila: CreditoEnLinea) => `estado-credito-linea estado-credito-linea--${fila.estado_clave}`,
   },
   {
+    name: 'revisado_en',
+    field: 'revisado_en',
+    label: 'Revisado en',
+    align: 'left',
+    style: 'white-space: pre',
+  },
+  {
     // Resumen de por qué no es elegible; el detalle está en la solicitud
     name: 'motivo_no_elegible',
     field: 'motivo_no_elegible',

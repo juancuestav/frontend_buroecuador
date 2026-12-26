@@ -29,11 +29,11 @@ export const solicitudesApi = {
       })
     ),
   /** Autoriza (con permiso) o reintenta una revisión no elegible, en Revisión de créditos */
-  continuarRevision: (revisionId: number, forzarEquifax = false) =>
+  continuarRevision: (revisionId: number, forzarEquifax = false, otrosBancos = false) =>
     axios.post(
       axios.getEndpoint({ endpoint: endpoints.revision_creditos, id: revisionId }) +
         '/continuar',
-      { forzar_equifax: forzarEquifax }
+      { forzar_equifax: !otrosBancos && forzarEquifax, otros_bancos: otrosBancos }
     ),
   crear: (revisionId: number, cliente: DatosCliente) =>
     datos<Respuesta>(axios.post(base(), { revision_credito_id: revisionId, ...cliente })),

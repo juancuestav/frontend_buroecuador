@@ -24,32 +24,36 @@
       :key="revision.id"
       :revision-id="revision.id"
     />
-    <resultado-validacion
-      :revision="revision"
-      :cargando="cargando"
-      @continuar="emit('continuar')"
-      @reintentar="emit('reintentar')"
-    >
-      <template #despues-calificacion>
-        <datos-cliente :cliente="revision.cliente" />
-      </template>
-    </resultado-validacion>
-    <!-- Oculto hasta llegar a la validación 4 (consulta a Equifax) -->
-    <datos-crediticios
-      v-if="revision.equifax"
-      :equifax="revision.equifax"
-      :cliente="revision.cliente"
-      :relacion="revision.relacion_laboral"
-      :consultado-at="revision.equifax_consultado_at"
-      :reutilizada="revision.equifax_reutilizada"
-      :score-minimo="revision.parametros?.score_minimo"
-    />
-    <relacion-laboral :relacion="revision.relacion_laboral" />
+    <pestanas-revision v-slot="{ revision: mostrada, nombre, otrosBancos }" :revision="revision">
+      <resultado-validacion
+        :revision="mostrada"
+        :nombre="nombre"
+        :cargando="cargando"
+        @continuar="emit('continuar')"
+        @reintentar="emit('reintentar', otrosBancos)"
+      >
+        <template #despues-calificacion>
+          <datos-cliente :cliente="mostrada.cliente" />
+        </template>
+      </resultado-validacion>
+      <!-- Oculto hasta tener una respuesta de Equifax -->
+      <datos-crediticios
+        v-if="mostrada.equifax"
+        :equifax="mostrada.equifax"
+        :cliente="mostrada.cliente"
+        :relacion="mostrada.relacion_laboral"
+        :consultado-at="mostrada.equifax_consultado_at"
+        :reutilizada="mostrada.equifax_reutilizada"
+        :score-minimo="mostrada.parametros?.score_minimo"
+      />
+      <relacion-laboral :relacion="mostrada.relacion_laboral" />
+    </pestanas-revision>
   </div>
 </template>
 
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
+import PestanasRevision from './PestanasRevision.vue'
 import ResultadoValidacion from './ResultadoValidacion.vue'
 import DatosCliente from './DatosCliente.vue'
 import RelacionLaboral from './RelacionLaboral.vue'
@@ -72,7 +76,8 @@ withDefaults(
 
 const emit = defineEmits<{
   (e: 'continuar'): void
-  (e: 'reintentar'): void
+  // otrosBancos: se reintenta desde Revisión otros bancos
+  (e: 'reintentar', otrosBancos: boolean): void
 }>()
 
 // Impresión / "Guardar como PDF" (estilos en imprimir.scss)

@@ -27,6 +27,8 @@ export interface ConsultaWhatsapp {
   identificacion: string
   nombres: string | null
   resultado: ResultadoConsultaWhatsapp | 'error' | null
+  // Nombre de cada revisión en la que calificó
+  revisado_en?: string[]
   estado: 'pendiente' | 'evaluada' | 'error'
   score: number | null
   revision_credito_id: number | null

@@ -1,14 +1,18 @@
 // Respuesta de GET/POST api/revision-creditos (RevisionCreditoResource del backend)
 import { ParametrosRevision } from './ParametrosRevision'
 
-export type EstadoRevision = 'no_elegible' | 'pendiente_equifax' | 'finalizada'
+// sin_score: solo Revisión otros bancos, cuando no puede pagar una consulta a Equifax
+export type EstadoRevision = 'no_elegible' | 'pendiente_equifax' | 'finalizada' | 'sin_score'
+export type ResultadoRevision = 'califica' | 'no_califica' | 'no_elegible' | 'pendiente_equifax'
 export type PasoRevision = 'ed' | 'laboral'
-export type ClaveValidacion = 'ed' | 'iess' | 'ruc' | 'n'
+export type ClaveValidacion = 'ed' | 'instruccion' | 'iess' | 'ruc' | 'n'
 export type EstadoValidacion =
   | 'cumple'
   | 'no_cumple'
   | 'autorizada'
   | 'no_evaluada'
+  // Instrucción distinta de superior: no cambia el RUC mínimo
+  | 'no_aplica'
 
 export interface Validacion {
   clave: ClaveValidacion
@@ -162,6 +166,21 @@ export interface DatosEquifax {
   }
 }
 
+/** Lo que cambia en Revisión otros bancos respecto de Revisión bancos convenio */
+export type EvaluacionOtrosBancos = Pick<
+  RevisionCredito,
+  | 'estado'
+  | 'califica'
+  | 'analisis'
+  | 'validaciones'
+  | 'pasos_incumplidos'
+  | 'parametros'
+  | 'autorizaciones'
+  | 'relacion_laboral'
+  | 'puede_continuar'
+>
+
+// estado, califica, validaciones… son los de Revisión bancos convenio
 export interface RevisionCredito {
   id: number
   identificacion: string
@@ -170,6 +189,13 @@ export interface RevisionCredito {
   pasos_incumplidos: PasoRevision[]
   califica: boolean
   analisis: string | null
+  // Las dos revisiones juntas: califica si califica en alguna
+  resultado?: ResultadoRevision
+  calificado_en?: 'convenio' | 'otros_bancos' | 'ambos' | null
+  // Nombre de cada revisión en la que calificó
+  revisado_en?: string[]
+  // Null: Revisión otros bancos no disponible en esta consulta
+  otros_bancos?: EvaluacionOtrosBancos | null
   validaciones: Validacion[]
   // Parámetros con los que se evaluó; modificados = copia "Modificadas"
   parametros?: ParametrosRevision & { modificados: boolean; otros_bancos: boolean }
@@ -205,6 +231,13 @@ export interface RevisionCredito {
 export const NOMBRE_PASO: Record<PasoRevision, string> = {
   ed: 'Edad',
   laboral: 'Relación laboral (IESS / RUC)',
+}
+
+/** Resultado de las dos revisiones juntas */
+export const resultadoRevision = (r: RevisionCredito): ResultadoRevision => {
+  if (r.resultado) return r.resultado
+  if (r.estado === 'no_elegible' || r.estado === 'pendiente_equifax') return r.estado
+  return r.califica ? 'califica' : 'no_califica'
 }
 
 /** "Edad y Relación laboral (IESS / RUC)" */
