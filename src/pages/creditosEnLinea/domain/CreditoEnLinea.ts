@@ -73,6 +73,7 @@ export type EstadoCreditoEnLinea =
 export interface ConfiguracionCreditosEnLinea extends ConfiguracionOtrosBancos {
   validar_equifax: boolean
   validar_equifax_nacional: boolean
+  evaluar_en_cedula: boolean
 }
 
 /** Checks de configuración que ve el Administrador (uno por clave) */
@@ -82,6 +83,13 @@ export const OPCIONES_CONFIGURACION: {
   descripcion: string
   icono: string
 }[] = [
+  {
+    clave: 'evaluar_en_cedula',
+    titulo: 'Evaluar al ingresar la cédula (un solo WhatsApp)',
+    descripcion:
+      'Evalúa apenas el cliente ingresa su cédula y envía un solo mensaje con la asignación, la evaluación y el PDF. Apagado, evalúa al verificar el código y envía dos mensajes. Las consultas a Equifax siguen los botones de abajo.',
+    icono: 'bi-whatsapp',
+  },
   {
     clave: 'validar_equifax',
     titulo: 'Habilitar Validaciones Equifax Guayaquil',

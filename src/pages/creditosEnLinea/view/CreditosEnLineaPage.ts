@@ -131,6 +131,7 @@ export default defineComponent({
     const configuracion = reactive<ConfiguracionCreditosEnLinea>({
       validar_equifax: true,
       validar_equifax_nacional: false,
+      evaluar_en_cedula: false,
       otros_bancos: false,
       otros_bancos_equifax: false,
     })
