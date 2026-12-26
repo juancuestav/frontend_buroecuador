@@ -37,8 +37,9 @@
       <pestanas-conteo class="q-mb-md" :model-value="grupo" :opciones="pestanas" @update:model-value="cambiarGrupo" />
     </template>
 
+    <!-- Cinco filtros: en pantallas medianas, tres por fila para que se lea el valor -->
     <template #filtros-listado="{ recargar }">
-      <div class="col-12 col-sm-6 col-md">
+      <div class="col-12 col-sm-6 col-md-4 col-lg">
         <label class="q-mb-sm block">Estado</label>
         <q-select
           v-model="filtroEstado"
@@ -52,21 +53,17 @@
           @update:model-value="filtrar(recargar)"
         />
       </div>
-      <div class="col-12 col-sm-6 col-md">
+      <div class="col-12 col-sm-6 col-md-4 col-lg">
         <label class="q-mb-sm block">Banco</label>
-        <q-select
+        <selector-banco
           v-model="filtroBanco"
-          :options="BANCOS"
-          :display-value="filtroBanco ? undefined : 'Todos'"
-          emit-value
-          map-options
+          :opciones="BANCOS"
+          placeholder="Todos"
           clearable
-          dense
-          outlined
           @update:model-value="filtrar(recargar)"
         />
       </div>
-      <div v-if="puedeVerTodas && asesores.length" class="col-12 col-sm-6 col-md">
+      <div v-if="puedeVerTodas && asesores.length" class="col-12 col-sm-6 col-md-4 col-lg">
         <label class="q-mb-sm block">Asesor</label>
         <q-select
           v-model="filtroAsesor"
@@ -82,7 +79,12 @@
           @update:model-value="filtrar(recargar)"
         />
       </div>
-      <filtro-rango-fechas v-model:desde="filtroDesde" v-model:hasta="filtroHasta" @cambio="filtrar(recargar)" />
+      <filtro-rango-fechas
+        v-model:desde="filtroDesde"
+        v-model:hasta="filtroHasta"
+        clase="col-12 col-sm-6 col-md-4 col-lg"
+        @cambio="filtrar(recargar)"
+      />
     </template>
 
     <!-- Solicitud: flujo por pasos (asesor, sin enviar) o detalle y gestión -->

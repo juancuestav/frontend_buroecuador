@@ -9,7 +9,20 @@ export type EstadoSolicitud =
   | 'NEGADO'
   | 'NO_PROCEDE'
 
-export type Banco = 'GUAYAQUIL' | 'PICHINCHA'
+/** Con tarjeta y requisitos propios en el paso Banco */
+export type BancoPrincipal = 'GUAYAQUIL' | 'PICHINCHA'
+export type OtroBanco =
+  | 'AUSTRO'
+  | 'DINERS'
+  | 'PACIFICO'
+  | 'PRODUBANCO'
+  | 'ATLANTIDA'
+  | 'AMAZONAS'
+  | 'INTERNACIONAL'
+  | 'POLICIA_NACIONAL'
+  | 'SOLIDARIO'
+  | 'BOLIVARIANO'
+export type Banco = BancoPrincipal | OtroBanco
 export type TipoIngreso = 'IESS' | 'RUC' | 'AMBOS'
 export type EstadoDocumento = 'pendiente' | 'subido' | 'no_tiene' | 'rechazado'
 
@@ -194,10 +207,34 @@ export interface RevisionParaSolicitud {
   solicitudes_existentes: SolicitudExistente[]
 }
 
-export const BANCOS: { value: Banco; label: string }[] = [
+export interface OpcionBanco<T extends Banco = Banco> {
+  value: T
+  label: string
+  /** No se puede elegir; el motivo se muestra bajo el nombre */
+  disable?: boolean
+  motivo?: string
+}
+
+export const BANCOS_PRINCIPALES: OpcionBanco<BancoPrincipal>[] = [
   { value: 'GUAYAQUIL', label: 'Banco Guayaquil' },
   { value: 'PICHINCHA', label: 'Banco Pichincha' },
 ]
+
+export const OTROS_BANCOS: OpcionBanco<OtroBanco>[] = [
+  { value: 'AUSTRO', label: 'Banco del Austro' },
+  { value: 'DINERS', label: 'Banco Diners' },
+  { value: 'PACIFICO', label: 'Banco del Pacífico' },
+  { value: 'PRODUBANCO', label: 'Produbanco' },
+  { value: 'ATLANTIDA', label: 'Banco Atlántida' },
+  { value: 'AMAZONAS', label: 'Banco Amazonas' },
+  { value: 'INTERNACIONAL', label: 'Banco Internacional' },
+  { value: 'POLICIA_NACIONAL', label: 'Cooperativa Policía Nacional' },
+  { value: 'SOLIDARIO', label: 'Banco Solidario' },
+  { value: 'BOLIVARIANO', label: 'Banco Bolivariano' },
+]
+
+/** Todos (mismos valores que SolicitudCredito::BANCOS del backend) */
+export const BANCOS: OpcionBanco[] = [...BANCOS_PRINCIPALES, ...OTROS_BANCOS]
 
 export const PARENTESCOS = [
   'PADRE/MADRE',

@@ -9,6 +9,7 @@ import TabLayout from 'shared/contenedor/modules/simple/view/TabLayout.vue'
 import FlujoSolicitud from './components/FlujoSolicitud.vue'
 import DetalleSolicitud from './components/DetalleSolicitud.vue'
 import DashboardSolicitudes from './components/DashboardSolicitudes.vue'
+import SelectorBanco from './components/SelectorBanco.vue'
 import DialogoParametros from './components/DialogoParametros.vue'
 import PestanasConteo, { OpcionPestana } from 'components/filtros/PestanasConteo.vue'
 import FiltroRangoFechas from 'components/filtros/FiltroRangoFechas.vue'
@@ -21,7 +22,7 @@ import { EVENTO_SOLICITUD_CREDITO_ACTUALIZADA } from 'src/pusherEvents/Solicitud
 import { configuracionColumnasSolicitudesCredito } from '../domain/configuracionColumnasSolicitudesCredito'
 import { SolicitudCreditoController } from '../infraestructure/SolicitudCreditoController'
 import { SolicitudCreditoHistorial } from '../domain/SolicitudCreditoHistorial'
-import { BANCOS, EstadoSolicitud, SolicitudCredito } from '../domain/SolicitudCredito'
+import { Banco, BANCOS, EstadoSolicitud, SolicitudCredito } from '../domain/SolicitudCredito'
 import { ESTADOS } from '../domain/estados'
 import { solicitudesApi } from '../infraestructure/solicitudesApi'
 
@@ -32,6 +33,7 @@ export default defineComponent({
     DetalleSolicitud,
     DashboardSolicitudes,
     DialogoParametros,
+    SelectorBanco,
     PestanasConteo,
     FiltroRangoFechas,
   },
@@ -159,7 +161,7 @@ export default defineComponent({
     }
 
     const filtroEstado = ref<EstadoSolicitud | null>(null)
-    const filtroBanco = ref<string | null>(null)
+    const filtroBanco = ref<Banco | null>(null)
     const filtroAsesor = ref<number | null>(null)
     const filtroDesde = ref<string | null>(null)
     const filtroHasta = ref<string | null>(null)

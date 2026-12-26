@@ -4,7 +4,7 @@
       <q-card-section class="text-subtitle1 text-bold">Parámetros de las solicitudes</q-card-section>
       <q-card-section class="q-pt-none">
         <div class="text-caption text-grey-7 q-mb-md">
-          Son los mismos para ambos bancos. Las solicitudes guardan los valores
+          Son los mismos para todos los bancos. Las solicitudes guardan los valores
           con los que se calcularon.
         </div>
         <q-form v-if="parametros" ref="formulario" greedy class="row q-col-gutter-sm" @submit.prevent="guardar">

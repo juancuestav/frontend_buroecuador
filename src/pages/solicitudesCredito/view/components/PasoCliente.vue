@@ -94,7 +94,7 @@
         <div class="text-caption text-grey-7 q-mt-xs">
           No se permite otra solicitud en un banco donde ya tenga una, salvo que
           esté en "Negado" o "No procede".
-          <template v-if="bancosBloqueados.length === 2"><b class="text-negative">Ya tiene solicitudes en los dos bancos.</b></template>
+          <template v-if="todosBloqueados"><b class="text-negative">Ya tiene solicitudes en todos los bancos.</b></template>
         </div>
       </div>
 
@@ -122,7 +122,7 @@
 
       <!-- Monto, plazo, día de pago y "Pertenece a" (obligatorios para continuar) -->
       <q-form
-        v-if="resultado.habilitacion.puede_continuar && bancosBloqueados.length < 2"
+        v-if="resultado.habilitacion.puede_continuar && !todosBloqueados"
         ref="formulario"
         greedy
         class="datos-cliente q-mt-md"
@@ -254,6 +254,7 @@ import { obtenerMensajeError } from 'shared/http/obtenerMensajeError'
 import { useAuthenticationStore } from 'stores/authentication'
 import {
   DatosCliente as DatosPasoCliente,
+  BANCOS,
   RevisionParaSolicitud,
   SolicitudCredito,
 } from '../../domain/SolicitudCredito'
@@ -285,9 +286,10 @@ const resultado = ref<RevisionParaSolicitud | null>(null)
 const existentes = computed(() =>
   (resultado.value?.solicitudes_existentes ?? []).filter((e) => e.id !== props.solicitud?.id)
 )
-const bancosBloqueados = computed(() => [
-  ...new Set(existentes.value.filter((e) => e.bloquea && e.banco).map((e) => e.banco)),
-])
+// Queda algún banco por elegir mientras no los bloqueen todos
+const todosBloqueados = computed(() =>
+  BANCOS.every((b) => existentes.value.some((e) => e.bloquea && e.banco === b.value))
+)
 
 // "2026-11-24 00:45" → "24/11/2026"
 const formatearFechaHora = (fecha: string | null) => formatearFechaBarra(fecha)
