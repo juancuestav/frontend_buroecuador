@@ -45,7 +45,7 @@ onMounted(async () => {
     Object.assign(configuracion, await configuracionOtrosBancosApi.obtener())
     cargada.value = true
   } catch (error: any) {
-    notificarError(obtenerMensajeError(error, 'No se pudo cargar la configuración de Revisión otros bancos.'))
+    notificarError(obtenerMensajeError(error, 'No se pudo cargar la configuración de Otros bancos.'))
   }
 })
 

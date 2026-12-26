@@ -97,7 +97,7 @@ El API es el repo hermano `../backend_buro` (Laravel 9, PHP 8.2), que tiene su p
 
 ### Revisión de créditos
 
-Pantalla `src/pages/revisionCreditos/`. El detalle muestra Revisión bancos convenio y Revisión otros bancos en dos pestañas (`domain/OtrosBancos.ts`, `PestanasRevision.vue`, que también usa Ingreso de créditos). Los checks "Validar otros bancos" y "Editar parámetros" están ocultos con `MOSTRAR_CHECKS_PARAMETROS`; no eliminar su código. Motor, botones y reenvío a los bancos: `../backend_buro/docs/revision-creditos.md`. Valores y opciones en `domain/ParametrosRevision.ts`, que deben coincidir con `ParametrosRevision.php`.
+Pantalla `src/pages/revisionCreditos/`. El detalle muestra Bancos convenio y Otros bancos en dos pestañas (`domain/OtrosBancos.ts`, `PestanasRevision.vue`, que también usa Ingreso de créditos). Los checks "Validar otros bancos" y "Editar parámetros" están ocultos con `MOSTRAR_CHECKS_PARAMETROS`; no eliminar su código. Motor, botones y reenvío a los bancos: `../backend_buro/docs/revision-creditos.md`. Valores y opciones en `domain/ParametrosRevision.ts`, que deben coincidir con `ParametrosRevision.php`.
 
 ### Créditos en línea
 

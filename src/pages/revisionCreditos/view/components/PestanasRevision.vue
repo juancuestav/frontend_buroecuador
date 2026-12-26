@@ -31,7 +31,7 @@
          Se oculta sin display: none para que los gráficos se dibujen. -->
     <div v-if="!mostrada" class="solo-pantalla q-pa-xl text-center text-blue-grey-7">
       <q-icon name="bi-slash-circle" size="32px" class="q-mb-sm" />
-      <div class="text-subtitle1">Revisión otros bancos no disponible</div>
+      <div class="text-subtitle1">Otros bancos no disponible</div>
     </div>
     <div :class="{ 'oculto-en-pantalla': !mostrada }">
       <slot

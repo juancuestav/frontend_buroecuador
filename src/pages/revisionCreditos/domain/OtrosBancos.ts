@@ -4,8 +4,8 @@ import { EstadoRevision, RevisionCredito } from './RevisionCredito'
 export type ClaveRevision = 'convenio' | 'otros_bancos'
 
 export const NOMBRE_REVISION: Record<ClaveRevision, string> = {
-  convenio: 'Revisión bancos convenio',
-  otros_bancos: 'Revisión otros bancos',
+  convenio: 'Bancos convenio',
+  otros_bancos: 'Otros bancos',
 }
 
 export interface ConfiguracionOtrosBancos {
@@ -22,16 +22,16 @@ export const OPCIONES_OTROS_BANCOS: {
 }[] = [
   {
     clave: 'otros_bancos',
-    titulo: 'Activar Revisión otros bancos',
+    titulo: 'Activar Otros bancos',
     descripcion:
-      'Evalúa cada consulta también con los parámetros de otros bancos. Desactivada, se muestra "Revisión otros bancos no disponible".',
+      'Evalúa cada consulta también con los parámetros de otros bancos. Desactivada, se muestra "Otros bancos no disponible".',
     icono: 'bi-bank',
   },
   {
     clave: 'otros_bancos_equifax',
-    titulo: 'Consultar Equifax en Revisión otros bancos',
+    titulo: 'Consultar Equifax en Otros bancos',
     descripcion:
-      'Permite pagar una consulta a Equifax si no hay una guardada. Desactivado, solo usa la de Revisión bancos convenio o una guardada.',
+      'Permite pagar una consulta a Equifax si no hay una guardada. Desactivado, solo usa la de Bancos convenio o una guardada.',
     icono: 'bi-shield-check',
   },
 ]
