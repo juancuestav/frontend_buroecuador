@@ -120,9 +120,9 @@ const avisoFuente = computed(() => {
       e.fecha_inicio_actividades
         ? ' desde el ' + formatearFecha(e.fecha_inicio_actividades)
         : ''
-    }. La validación del paso 3 usó la base del SRI.`
+    }. La validación del RUC usó la base del SRI.`
   if (r.estado !== e.estado)
-    return `Equifax reporta el RUC como ${e.estado}; la base del SRI lo registra como ${r.estado}. La validación del paso 3 usó la base del SRI.`
+    return `Equifax reporta el RUC como ${e.estado}; la base del SRI lo registra como ${r.estado}. La validación del RUC usó la base del SRI.`
   return null
 })
 

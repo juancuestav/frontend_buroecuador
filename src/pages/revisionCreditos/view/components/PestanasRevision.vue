@@ -23,28 +23,29 @@
       </q-tab>
     </q-tabs>
 
-    <slot
-      v-if="mostrada"
-      :revision="mostrada"
-      :nombre="conPestanas ? NOMBRE_REVISION[pestana] : undefined"
-      :otros-bancos="pestana === 'otros_bancos'"
-    />
-    <div v-else class="q-pa-xl text-center text-blue-grey-7">
+    <!-- En papel no hay pestañas: las dos revisiones van seguidas al inicio -->
+    <resumen-impresion :revision="revision" :revisiones="imprimibles" />
+
+    <!-- Sin Revisión otros bancos, el slot queda oculto con la de convenio: al
+         imprimir desde esta pestaña salen igual los datos crediticios y laborales.
+         Se oculta sin display: none para que los gráficos se dibujen. -->
+    <div v-if="!mostrada" class="solo-pantalla q-pa-xl text-center text-blue-grey-7">
       <q-icon name="bi-slash-circle" size="32px" class="q-mb-sm" />
       <div class="text-subtitle1">Revisión otros bancos no disponible</div>
     </div>
-
-    <!-- En papel no hay pestañas: se agrega el resultado de la que no está abierta -->
-    <div v-for="p in ocultas" :key="p.clave" class="solo-impresion">
-      <resultado-validacion v-if="p.revision" :revision="p.revision" :nombre="p.nombre" />
-      <div v-else class="q-mt-md">{{ p.nombre }} no disponible</div>
+    <div :class="{ 'oculto-en-pantalla': !mostrada }">
+      <slot
+        :revision="mostrada ?? revision"
+        :nombre="conPestanas ? NOMBRE_REVISION[pestana] : undefined"
+        :otros-bancos="pestana === 'otros_bancos'"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import ResultadoValidacion from './ResultadoValidacion.vue'
+import ResumenImpresion from './ResumenImpresion.vue'
 import { RevisionCredito } from '../../domain/RevisionCredito'
 import {
   ClaveRevision,
@@ -77,8 +78,9 @@ const pestanas = computed(() => {
   }))
 })
 const mostrada = computed(() => pestanas.value.find((p) => p.clave === pestana.value)?.revision ?? null)
-const ocultas = computed(() =>
-  conPestanas.value ? pestanas.value.filter((p) => p.clave !== pestana.value) : []
+// Una copia con otros parámetros solo tiene la suya
+const imprimibles = computed(() =>
+  conPestanas.value ? pestanas.value : [{ ...pestanas.value[0], nombre: 'Resultado de la revisión' }]
 )
 
 // Se abre la revisión en la que calificó; si fue en las dos o en ninguna, la de bancos convenio
@@ -94,11 +96,21 @@ watch(
 <style scoped lang="scss">
 @import './chip-moderno.scss';
 
-.solo-impresion {
-  display: none;
+.oculto-en-pantalla {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 
-  @media print {
-    display: block;
+@media print {
+  .solo-pantalla {
+    display: none;
+  }
+
+  .oculto-en-pantalla {
+    height: auto;
+    overflow: visible;
+    visibility: visible;
   }
 }
 </style>

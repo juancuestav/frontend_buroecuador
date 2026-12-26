@@ -131,6 +131,11 @@ async function continuar(otrosBancos = false) {
       display: none !important;
     }
 
+    .revision-dialogo-imprimible > * {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
     // El modal deja de ser una capa fija con scroll: fluye en la hoja
     .q-dialog,
     .q-dialog__inner,

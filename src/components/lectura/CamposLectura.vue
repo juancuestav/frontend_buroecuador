@@ -2,7 +2,7 @@
   <!-- Campos de solo lectura: como input deshabilitado (formato de las
        pantallas de bases de datos) o, con solo-texto, como texto plano -->
   <div
-    class="row"
+    class="row campos-lectura"
     :class="
       soloTexto ? 'q-col-gutter-x-md q-col-gutter-y-sm' : 'q-col-gutter-md'
     "
@@ -33,6 +33,10 @@
           dense
           autogrow
         />
+        <!-- En papel el campo se corta: se imprime como texto (imprimir.scss) -->
+        <div class="campo-texto__valor campo-impresion" :class="{ 'text-bold': campo.resaltar }">
+          {{ campo.valor ?? '—' }}
+        </div>
       </template>
     </div>
   </div>
@@ -45,6 +49,10 @@ defineProps<{ campos: CampoLectura[]; soloTexto?: boolean }>()
 </script>
 
 <style scoped>
+.campo-impresion {
+  display: none;
+}
+
 .campo-texto__etiqueta {
   font-size: 0.75rem;
   color: #78909c;

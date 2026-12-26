@@ -1,5 +1,7 @@
 <template>
+  <!-- Versión de pantalla: en papel sale ResumenImpresion -->
   <seccion-revision
+    class="resultado-pantalla"
     :label="nombre ? `Resultado: ${nombre}` : 'Resultado de la revisión'"
     :caption="`Revisión #${revision.id} · ${revision.created_at}${
       revision.canal === 'WhatsApp' ? ' · Consulta por WhatsApp' : ''
@@ -65,9 +67,9 @@
           <div class="row items-center no-wrap">
             <div
               class="validacion__icono"
-              :class="`validacion__icono--${ESTADOS[v.estado].tono}`"
+              :class="`validacion__icono--${ESTADOS_VALIDACION[v.estado].tono}`"
             >
-              <q-icon :name="ESTADOS[v.estado].icono" size="18px" />
+              <q-icon :name="ESTADOS_VALIDACION[v.estado].icono" size="18px" />
             </div>
             <div class="col validacion__titulo">
               <span class="validacion__paso">Paso {{ i + 1 }}</span>
@@ -75,9 +77,9 @@
             </div>
             <span
               class="chip-moderno"
-              :class="`chip-moderno--${ESTADOS[v.estado].tono}`"
+              :class="`chip-moderno--${ESTADOS_VALIDACION[v.estado].tono}`"
             >
-              {{ ESTADOS[v.estado].texto }}
+              {{ ESTADOS_VALIDACION[v.estado].texto }}
             </span>
           </div>
           <div class="validacion__detalle">
@@ -106,9 +108,7 @@
         class="text-caption text-orange-9 q-mb-xs"
       >
         <q-icon name="bi-person-check-fill" class="q-mr-xs" />
-        {{ NOMBRE_PASO[a.paso] }}: se continuó con autorización{{
-          a.usuario ? ` (${a.usuario}${a.fecha ? ', ' + a.fecha : ''})` : ''
-        }}{{ a.revision_id ? `, dada en la revisión #${a.revision_id}` : '' }}
+        {{ textoAutorizacion(a) }}
       </div>
     </div>
 
@@ -142,9 +142,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  EstadoValidacion,
-  NOMBRE_PASO,
+  ESTADOS_VALIDACION,
   RevisionCredito,
+  textoAutorizacion,
   textoIncumplidos,
 } from '../../domain/RevisionCredito'
 import SeccionRevision from './SeccionRevision.vue'
@@ -156,42 +156,6 @@ const emit = defineEmits<{
   (e: 'continuar'): void
   (e: 'reintentar'): void
 }>()
-
-const ESTADOS: Record<
-  EstadoValidacion,
-  { icono: string; color: string; tono: string; texto: string }
-> = {
-  cumple: {
-    icono: 'bi-check-circle-fill',
-    color: 'positive',
-    tono: 'verde',
-    texto: 'Cumple',
-  },
-  no_cumple: {
-    icono: 'bi-x-circle-fill',
-    color: 'negative',
-    tono: 'rojo',
-    texto: 'No cumple',
-  },
-  autorizada: {
-    icono: 'bi-person-check-fill',
-    color: 'orange-8',
-    tono: 'naranja',
-    texto: 'Autorizada',
-  },
-  no_evaluada: {
-    icono: 'bi-dash-circle',
-    color: 'grey-6',
-    tono: 'gris',
-    texto: 'No evaluada',
-  },
-  no_aplica: {
-    icono: 'bi-info-circle',
-    color: 'grey-6',
-    tono: 'gris',
-    texto: 'No aplica',
-  },
-}
 
 const resultado = computed(() => {
   const r = props.revision
@@ -242,6 +206,12 @@ const resultado = computed(() => {
 </script>
 
 <style scoped lang="scss">
+@media print {
+  .resultado-pantalla {
+    display: none;
+  }
+}
+
 /* Más aire entre líneas en el análisis (textarea deshabilitado) */
 :deep(.analisis) {
   line-height: 1.7;

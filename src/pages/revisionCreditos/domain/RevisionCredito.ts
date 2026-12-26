@@ -233,6 +233,50 @@ export const NOMBRE_PASO: Record<PasoRevision, string> = {
   laboral: 'Relación laboral (IESS / RUC)',
 }
 
+/** Cómo se muestra el estado de cada validación */
+export const ESTADOS_VALIDACION: Record<
+  EstadoValidacion,
+  { icono: string; color: string; tono: string; texto: string }
+> = {
+  cumple: {
+    icono: 'bi-check-circle-fill',
+    color: 'positive',
+    tono: 'verde',
+    texto: 'Cumple',
+  },
+  no_cumple: {
+    icono: 'bi-x-circle-fill',
+    color: 'negative',
+    tono: 'rojo',
+    texto: 'No cumple',
+  },
+  autorizada: {
+    icono: 'bi-person-check-fill',
+    color: 'orange-8',
+    tono: 'naranja',
+    texto: 'Autorizada',
+  },
+  no_evaluada: {
+    icono: 'bi-dash-circle',
+    color: 'grey-6',
+    tono: 'gris',
+    texto: 'No evaluada',
+  },
+  no_aplica: {
+    icono: 'bi-info-circle',
+    color: 'grey-6',
+    tono: 'gris',
+    texto: 'No aplica',
+  },
+}
+
+/** "Edad: se continuó con autorización (Ana, 2026-12-25 10:00)" */
+export const textoAutorizacion = (a: Autorizacion): string => {
+  const quien = a.usuario ? ` (${a.usuario}${a.fecha ? ', ' + a.fecha : ''})` : ''
+  const origen = a.revision_id ? `, dada en la revisión #${a.revision_id}` : ''
+  return `${NOMBRE_PASO[a.paso]}: se continuó con autorización${quien}${origen}`
+}
+
 /** Resultado de las dos revisiones juntas */
 export const resultadoRevision = (r: RevisionCredito): ResultadoRevision => {
   if (r.resultado) return r.resultado

@@ -7,6 +7,11 @@
     margin: 10mm;
   }
 
+  // Los tamaños en rem de esta pantalla, a escala de documento
+  html:has(.revision-imprimible) {
+    font-size: 12px;
+  }
+
   body:has(.revision-imprimible) {
     background: #fff !important;
     -webkit-print-color-adjust: exact;
@@ -33,6 +38,7 @@
     .q-page {
       padding: 0 !important;
       min-height: 0 !important;
+      background: #fff !important;
     }
 
     // Sin efecto vidrio ni sombras: fondo blanco liso
@@ -51,8 +57,12 @@
       overflow: visible !important;
     }
 
-    .q-tab-panel {
+    .q-tab-panel,
+    .glass-layer--inputs {
       padding: 0 !important;
+    }
+    .q-tab-panels {
+      margin-top: 0 !important;
     }
 
     // La hoja es angosta: se mantienen las columnas de escritorio
@@ -74,18 +84,110 @@
       }
     }
 
-    // Campos de solo lectura con texto legible (sin el gris de deshabilitado)
-    .q-field--disabled .q-field__control > div,
-    .q-field--disabled .q-field__native {
-      opacity: 1 !important;
+    // Título de la página y secciones, en tamaño de documento
+    .text-h5 {
+      margin: 0 0 4px !important;
+      padding: 0 !important;
+      background: none !important;
+      font-size: 17px !important;
+      line-height: 1.3 !important;
+    }
+    .revision-imprimible {
+      margin-top: 0 !important;
+      font-size: 11px;
+      line-height: 1.4;
+
+      .q-mb-lg,
+      .q-mb-md {
+        margin-bottom: 8px !important;
+      }
+      .q-mt-lg,
+      .q-mt-md {
+        margin-top: 12px !important;
+      }
+      .q-mb-sm {
+        margin-bottom: 4px !important;
+      }
+    }
+    .seccion-revision {
+      margin-top: 12px;
+      padding-block: 10px 0 !important;
+    }
+    .chip-moderno {
+      padding: 2px 8px !important;
+      font-size: 10px !important;
+    }
+    .chips-operaciones,
+    .chips-relacion {
+      gap: 5px !important;
+    }
+    .datos-cliente {
+      padding: 8px 10px !important;
+    }
+
+    // Campos de solo lectura como texto: el recuadro ocupa más y corta los valores largos
+    .revision-imprimible .campos-lectura {
+      .q-field {
+        display: none !important;
+      }
+      .campo-impresion {
+        display: block !important;
+      }
+      label,
+      .campo-texto__etiqueta {
+        margin: 0 !important;
+        font-size: 9.5px !important;
+        color: #78909c !important;
+      }
+      .campo-texto__valor {
+        font-size: 11px !important;
+      }
+      margin-top: 0 !important;
+      > div {
+        padding-top: 4px !important;
+      }
+      // Cuatro datos por fila
+      > .col-md-4 {
+        flex: 0 0 25% !important;
+        width: 25% !important;
+        max-width: 25% !important;
+      }
+      > .col-md-8 {
+        flex: 0 0 50% !important;
+        width: 50% !important;
+        max-width: 50% !important;
+      }
+    }
+
+    // Scores a la mitad de tamaño
+    .grafico {
+      zoom: 0.55;
+    }
+    .score__pie {
+      margin-top: -22px !important;
+    }
+    .revision-imprimible .text-caption {
+      margin-top: 2px !important;
+      font-size: 10px !important;
+      line-height: 1.4 !important;
     }
 
     // Tarjetas más compactas para que entren cuatro por fila
     .kpi {
-      padding: 10px 12px !important;
+      padding: 8px 10px !important;
     }
     .kpi__valor {
-      font-size: 1.3rem !important;
+      margin-top: 0 !important;
+      font-size: 15px !important;
+    }
+    .kpi__titulo {
+      font-size: 8.5px !important;
+      letter-spacing: 0.04em !important;
+    }
+    .kpi__detalle,
+    .sin-datos,
+    .aviso-fuente {
+      font-size: 10px !important;
     }
 
     // Cortes de página: no partir tarjetas, filas ni gráficos
@@ -94,8 +196,7 @@
       break-after: avoid;
     }
     .kpi,
-    .validacion,
-    .callout,
+    .campos-lectura,
     .apexcharts-canvas,
     tr {
       break-inside: avoid;
@@ -110,9 +211,36 @@
       min-width: 0 !important;
       font-size: 6.5pt !important;
     }
+    .tabla-operaciones tbody tr td.corte {
+      font-size: inherit !important;
+    }
     .tabla-operaciones thead tr th,
     .tabla-operaciones tbody tr td {
       padding: 4px 2px !important;
+    }
+    .tabla-operaciones tbody tr td {
+      border-bottom: 1px solid #dfe3e8 !important;
+    }
+    // Filas de relleno del scroll: en papel solo dejan un hueco
+    .revision-imprimible .q-virtual-scroll__padding {
+      display: none !important;
+    }
+    .revision-imprimible .q-table {
+      tr {
+        height: auto !important;
+      }
+      th,
+      td {
+        height: auto !important;
+        padding: 3px 8px !important;
+        border-width: 0 0 1px !important;
+        background: transparent !important;
+        font-size: 10px !important;
+      }
+      thead th {
+        background: #e2e4ec !important;
+        font-weight: 700 !important;
+      }
     }
   }
 }
